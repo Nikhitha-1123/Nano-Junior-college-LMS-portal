@@ -1,0 +1,87 @@
+{% extends 'base.html' %}
+
+{% block title %}Add Result - Faculty Portal{% endblock %}
+
+{% block content %}
+<div class="container mt-4 slide-in">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="text-primary fw-bold mb-0">
+            <i class="fas fa-plus-circle me-2"></i> Add Student Result
+        </h2>
+        <a href="{% url 'faculty_results' %}" class="btn btn-modern btn-light">
+            <i class="fas fa-arrow-left me-2"></i> Back to Results
+        </a>
+    </div>
+
+    <div class="row justify-content-center">
+        <div class="col-lg-8 fade-in-up stagger-1">
+            <div class="glass-card mb-4">
+                <div class="card-header bg-transparent border-bottom px-4 py-3">
+                    <h5 class="mb-0 text-dark fw-bold">
+                        <i class="fas fa-edit text-primary me-2"></i> Enter Marks
+                    </h5>
+                </div>
+                <div class="card-body px-4 py-4">
+                    <form method="POST" class="needs-validation">
+                        {% csrf_token %}
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="student" class="form-label fw-bold text-secondary">Student</label>
+                                <select name="student" id="student" class="form-control form-select" required>
+                                    <option value="">Select Student</option>
+                                    {% for student in students %}
+                                    <option value="{{ student.id }}">{{ student.user.get_full_name }} ({{
+                                        student.student_id }})</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="subject" class="form-label fw-bold text-secondary">Subject</label>
+                                <select name="subject" id="subject" class="form-control form-select" required>
+                                    <option value="">Select Subject</option>
+                                    {% for subject in subjects %}
+                                    <option value="{{ subject.id }}">{{ subject.name }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="exam_type" class="form-label fw-bold text-secondary">Exam Type</label>
+                                <select name="exam_type" id="exam_type" class="form-control form-select" required>
+                                    <option value="">Select Exam Type</option>
+                                    <option value="Unit Test">Unit Test</option>
+                                    <option value="Mid Term">Mid Term</option>
+                                    <option value="Final Exam">Final Exam</option>
+                                    <option value="Quiz">Quiz</option>
+                                </select>
+                            </div>
+                            <div class="col-md-3 mb-3">
+                                <label for="marks_obtained" class="form-label fw-bold text-secondary">Marks
+                                    Obtained</label>
+                                <input type="number" name="marks_obtained" id="marks_obtained" class="form-control"
+                                    required min="0" placeholder="e.g. 85">
+                            </div>
+                            <div class="col-md-3 mb-3">
+                                <label for="total_marks" class="form-label fw-bold text-secondary">Total Marks</label>
+                                <input type="number" name="total_marks" id="total_marks" class="form-control" required
+                                    min="1" value="100">
+                            </div>
+                        </div>
+                        <div class="mb-4">
+                            <label for="date" class="form-label fw-bold text-secondary">Date</label>
+                            <input type="date" name="date" id="date" class="form-control" required>
+                        </div>
+                        <div class="d-flex justify-content-end gap-2 mt-4">
+                            <a href="{% url 'faculty_results' %}" class="btn btn-modern btn-secondary px-4">Cancel</a>
+                            <button type="submit" class="btn btn-modern btn-primary px-4">
+                                <i class="fas fa-save me-2"></i> Save Result
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,169 @@
+{% extends 'base.html' %}
+
+{% block title %}Events - Student Portal{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* Event Card Styles */
+    .event-card {
+        border: none;
+        border-radius: 20px;
+        overflow: hidden;
+        transition: all 0.4s ease;
+        background: linear-gradient(145deg, #ffffff 0%, #f8f9fa 100%);
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+        margin-bottom: 20px;
+    }
+    
+    .event-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 15px 35px rgba(0, 0, 0, 0.12);
+    }
+    
+    /* Event Image */
+    .event-image {
+        width: 100%;
+        height: 200px;
+        object-fit: cover;
+    }
+    
+    /* Event Type Badge Colors */
+    .badge-exam { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
+    .badge-holiday { background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%); }
+    .badge-activity { background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); }
+    .badge-meeting { background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%); }
+    .badge-sports { background: linear-gradient(135deg, #fa709a 0%, #fee140 100%); }
+    .badge-workshop { background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%); color: #333 !important; }
+    .badge-culturals { background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 100%); color: #333 !important; }
+    .badge-fest { background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%); color: #333 !important; }
+    .badge-other { background: linear-gradient(135deg, #a1c4fd 0%, #c2e9fb 100%); color: #333 !important; }
+    
+    /* Status Badge */
+    .badge-upcoming {
+        background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+    }
+    
+    .badge-past {
+        background: linear-gradient(135deg, #636e72 0%, #b2bec3 100%);
+    }
+    
+    /* Date Box */
+    .date-box {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 12px 15px;
+        border-radius: 12px;
+        text-align: center;
+        min-width: 70px;
+    }
+    
+    .date-box .day {
+        font-size: 1.5rem;
+        font-weight: 700;
+        line-height: 1;
+    }
+    
+    .date-box .month {
+        font-size: 0.8rem;
+        text-transform: uppercase;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="text-primary fw-bold mb-2">
+                <i class="fas fa-calendar-alt me-2"></i> College Events
+            </h2>
+            <p class="text-muted mb-0">Stay updated with all upcoming events</p>
+        </div>
+        <a href="{% url 'student_dashboard' %}" class="btn btn-modern btn-light">
+            <i class="fas fa-arrow-left me-2"></i> Back to Dashboard
+        </a>
+    </div>
+
+    <div class="glass-card">
+        <div class="card-header bg-transparent border-bottom px-4 py-3">
+            <h5 class="mb-0 text-dark fw-bold">
+                <i class="fas fa-calendar-day text-primary me-2"></i> Events
+            </h5>
+        </div>
+        <div class="card-body px-4 py-4">
+            {% if events %}
+                {% for event in events %}
+                <div class="event-card">
+                    {% if event.image %}
+                    <img src="{{ event.image.url }}" alt="{{ event.title }}" class="event-image">
+                    {% endif %}
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-start mb-3">
+                            <div>
+                                <h5 class="card-title fw-bold text-dark mb-2">
+                                    {{ event.title }}
+                                </h5>
+                                <span class="badge badge-{{ event.event_type }} px-3 py-2 me-2">
+                                    <i class="fas fa-tag me-1"></i>
+                                    {{ event.get_event_type_display }}
+                                </span>
+                            </div>
+                            {% if event.is_upcoming %}
+                            <span class="badge badge-upcoming px-3 py-2">
+                                <i class="fas fa-clock me-1"></i> Upcoming
+                            </span>
+                            {% else %}
+                            <span class="badge badge-past px-3 py-2">
+                                <i class="fas fa-history me-1"></i> Past
+                            </span>
+                            {% endif %}
+                        </div>
+                        
+                        {% if event.description %}
+                        <p class="card-text text-secondary mb-3">
+                            {{ event.description }}
+                        </p>
+                        {% endif %}
+                        
+                        <div class="row align-items-center">
+                            <div class="col-md-6 mb-2 mb-md-0">
+                                <div class="d-flex align-items-center">
+                                    <div class="date-box me-3">
+                                        <div class="day">{{ event.start_date.day }}</div>
+                                        <div class="month">{{ event.start_date|date:"M" }}</div>
+                                    </div>
+                                    <div>
+                                        <div class="text-muted small">Start Date</div>
+                                        <div class="fw-bold">{{ event.start_date|date:"d M Y" }}</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="d-flex align-items-center">
+                                    <div class="date-box me-3" style="background: linear-gradient(135deg, #38ef7d 0%, #11998e 100%);">
+                                        <div class="day">{{ event.end_date.day }}</div>
+                                        <div class="month">{{ event.end_date|date:"M" }}</div>
+                                    </div>
+                                    <div>
+                                        <div class="text-muted small">End Date</div>
+                                        <div class="fw-bold">{{ event.end_date|date:"d M Y" }}</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            {% else %}
+            <div class="text-center py-5">
+                <div class="mb-4">
+                    <i class="fas fa-calendar-times fa-5x opacity-25 text-secondary"></i>
+                </div>
+                <h4 class="text-muted mb-2">No events found</h4>
+                <p class="text-muted">Check back later for new events</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,360 @@
+{% extends 'base.html' %}
+
+{% block title %}Principal Dashboard - LMS Portal{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* Functional Layout Styles */
+    .sidebar {
+        min-height: 100vh;
+        transition: var(--transition-normal);
+        position: fixed;
+        left: 0;
+        top: 0;
+        z-index: 1000;
+        width: 280px;
+    }
+
+    .sidebar.collapsed {
+        transform: translateX(-100%);
+    }
+
+    body.sidebar-hidden {
+        overflow-x: hidden;
+    }
+
+    .sidebar.collapsed+.main-content {
+        margin-left: 0;
+    }
+
+    .sidebar-toggle {
+        position: fixed;
+        left: 15px;
+        top: 85px;
+        z-index: 1001;
+        background: var(--gradient-danger);
+        color: white;
+        border: none;
+        border-radius: 50%;
+        width: 45px;
+        height: 45px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        box-shadow: var(--shadow-md);
+        transition: var(--transition-bounce);
+    }
+
+    .sidebar-toggle:hover {
+        transform: scale(1.1);
+        box-shadow: 0 0 20px rgba(239, 68, 68, 0.4);
+    }
+
+    .main-content {
+        margin-left: 280px;
+        transition: var(--transition-normal);
+        padding-top: 2rem;
+    }
+
+    /* Quick Actions */
+    .quick-action-btn {
+        padding: 1.2rem;
+        border-radius: var(--border-radius-md);
+        font-weight: 600;
+        transition: var(--transition-bounce);
+        border: none;
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        margin-bottom: 1rem;
+        color: white;
+        text-decoration: none;
+    }
+
+    .quick-action-btn:hover {
+        transform: translateX(10px);
+        color: white;
+    }
+
+    .quick-action-btn.red {
+        background: var(--gradient-danger);
+        box-shadow: 0 5px 15px rgba(2ef, 68, 68, 0.3);
+    }
+
+    .quick-action-btn.purple {
+        background: var(--gradient-primary);
+        box-shadow: 0 5px 15px rgba(79, 70, 229, 0.3);
+    }
+
+    .quick-action-btn.blue {
+        background: var(--gradient-info);
+        box-shadow: 0 5px 15px rgba(14, 165, 233, 0.3);
+    }
+
+    .quick-action-btn.green {
+        background: var(--gradient-success);
+        box-shadow: 0 5px 15px rgba(16, 185, 129, 0.3);
+    }
+
+    .quick-action-btn i {
+        font-size: 1.5rem;
+        background: rgba(255, 255, 255, 0.2);
+        padding: 0.8rem;
+        border-radius: var(--border-radius-sm);
+    }
+
+    /* Event Items */
+    .event-item {
+        padding: 1rem;
+        border-radius: var(--border-radius-md);
+        margin-bottom: 1rem;
+        background: rgba(255, 255, 255, 0.5);
+        transition: var(--transition-fast);
+        border-left: 4px solid var(--danger);
+    }
+
+    .event-item:hover {
+        transform: translateX(10px);
+        background: white;
+        box-shadow: var(--shadow-md);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Sidebar Toggle Button -->
+<button class="sidebar-toggle" id="sidebarToggle" onclick="toggleSidebar()">
+    <i class="fas fa-bars"></i>
+</button>
+
+<div class="row m-0">
+    <!-- Sidebar -->
+    <div class="sidebar sidebar-glass" id="sidebar">
+        <div class="text-center pb-4 mb-4 border-bottom border-light">
+            <div class="d-inline-flex align-items-center justify-content-center bg-white rounded-circle shadow-sm mb-3 text-danger"
+                style="width: 80px; height: 80px; font-size: 2rem;">
+                <i class="fas fa-user-tie"></i>
+            </div>
+            <h5 class="fw-bold text-dark mb-1">{{ user.get_full_name }}</h5>
+            <div class="text-secondary small">Principal Portal</div>
+        </div>
+        <nav>
+            <a href="{% url 'principal_dashboard' %}" class="active">
+                <i class="fas fa-home text-center" style="width: 25px;"></i> Dashboard
+            </a>
+            <a href="{% url 'admin_setup' %}">
+                <i class="fas fa-cogs text-center" style="width: 25px;"></i> Admin Setup
+            </a>
+            <a href="{% url 'principal_search_student' %}">
+                <i class="fas fa-search text-center" style="width: 25px;"></i> Search Student
+            </a>
+            <a href="{% url 'principal_all_students' %}">
+                <i class="fas fa-users text-center" style="width: 25px;"></i> All Students
+            </a>
+            <a href="{% url 'principal_all_faculty' %}">
+                <i class="fas fa-chalkboard-teacher text-center" style="width: 25px;"></i> All Faculty
+            </a>
+            <a href="{% url 'principal_attendance' %}">
+                <i class="fas fa-calendar-check text-center" style="width: 25px;"></i> Attendance
+            </a>
+            <a href="{% url 'principal_events' %}">
+                <i class="fas fa-calendar-alt text-center" style="width: 25px;"></i> Events
+            </a>
+        </nav>
+    </div>
+
+    <!-- Main Content -->
+    <div class="col main-content" id="mainContent">
+        <div class="container-fluid pe-4 pb-4">
+
+            <!-- Welcome Card -->
+            <div
+                class="glass-card bg-danger bg-opacity-10 border-0 mb-4 p-5 position-relative overflow-hidden slide-in">
+                <div class="position-absolute rounded-circle bg-white opacity-25"
+                    style="width: 300px; height: 300px; top: -150px; right: -50px;"></div>
+                <div class="position-absolute rounded-circle bg-danger bg-opacity-25"
+                    style="width: 200px; height: 200px; bottom: -50px; left: -50px; filter: blur(40px);"></div>
+
+                <h2 class="fw-bold text-danger mb-2 position-relative z-1">Welcome, {{ user.get_first_name }}! 👋</h2>
+                <div class="text-dark fs-5 position-relative z-1">
+                    <span class="d-inline-flex align-items-center gap-2">
+                        <i class="fas fa-building text-danger opacity-75"></i> Principal Dashboard - Monitor entire
+                        institution
+                    </span>
+                </div>
+            </div>
+
+            <!-- Stats Cards -->
+            <div class="row mb-5 fade-in-up stagger-1">
+                <div class="col-md-6 mb-4 mb-md-0">
+                    <div class="stat-panel stat-danger h-100">
+                        <div class="stat-icon"><i class="fas fa-users"></i></div>
+                        <div class="stat-content">
+                            <div class="stat-value">{{ total_students }}</div>
+                            <div class="stat-label">Total Students</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="stat-panel stat-primary h-100">
+                        <div class="stat-icon"><i class="fas fa-chalkboard-teacher"></i></div>
+                        <div class="stat-content">
+                            <div class="stat-value">{{ total_faculty }}</div>
+                            <div class="stat-label">Total Faculty</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row fade-in-up stagger-2">
+                <!-- Left Column (Quick Actions) -->
+                <div class="col-lg-6 mb-4">
+                    <div class="glass-card h-100">
+                        <div class="card-header border-bottom-0 pb-0">
+                            <h5 class="text-dark fw-bold mb-0">
+                                <i class="fas fa-bolt text-danger me-2"></i> Quick Actions
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <a href="{% url 'principal_search_student' %}" class="quick-action-btn red">
+                                <i class="fas fa-search"></i>
+                                <span>Search Student by ID</span>
+                            </a>
+                            <a href="{% url 'principal_all_students' %}" class="quick-action-btn purple">
+                                <i class="fas fa-users"></i>
+                                <span>View All Students</span>
+                            </a>
+                            <a href="{% url 'principal_all_faculty' %}" class="quick-action-btn blue">
+                                <i class="fas fa-chalkboard-teacher"></i>
+                                <span>View All Faculty</span>
+                            </a>
+                            <a href="{% url 'principal_events' %}" class="quick-action-btn green">
+                                <i class="fas fa-calendar-alt"></i>
+                                <span>Manage Events</span>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Column (Recent Events) -->
+                <div class="col-lg-6 mb-4">
+                    <div class="glass-card h-100">
+                        <div class="card-header border-bottom-0 pb-0">
+                            <h5 class="text-dark fw-bold mb-0">
+                                <i class="fas fa-calendar-alt text-danger me-2"></i> Recent Events
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            {% if events %}
+                            {% for event in events %}
+                            <div class="event-item">
+                                <div class="d-flex gap-3">
+                                    {% if event.image %}
+                                    <div class="flex-shrink-0">
+                                        <img src="{{ event.image.url }}" alt="{{ event.title }}" class="rounded" style="width: 60px; height: 60px; object-fit: cover;">
+                                    </div>
+                                    {% endif %}
+                                    <div class="flex-grow-1">
+                                        <div class="fw-bold text-dark mb-1">{{ event.title }}</div>
+                                        <div class="d-flex align-items-center gap-3 text-secondary small">
+                                            <span><i class="fas fa-calendar text-danger me-1"></i> {{ event.start_date|date:"M d, Y" }} - {{ event.end_date|date:"M d, Y" }}</span>
+                                        </div>
+                                        <div class="d-flex align-items-center gap-2 mt-1">
+                                            <span class="badge bg-danger bg-opacity-10 text-danger small">{{ event.get_event_type_display }}</span>
+                                            {% if event.description %}
+                                            <span class="text-muted small">{{ event.description|truncatechars:30 }}</span>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                            {% else %}
+                            <div class="text-center py-4 text-muted">
+                                <i class="fas fa-calendar-day fa-3x mb-3 opacity-50 text-danger"></i>
+                                <p class="mb-0">No upcoming events.</p>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Results -->
+            <div class="row fade-in-up stagger-3">
+                <div class="col-12">
+                    <div class="glass-card border-0 shadow-sm">
+                        <div
+                            class="card-header bg-white border-bottom pb-3 pt-4 px-4 d-flex justify-content-between align-items-center">
+                            <h5 class="text-dark fw-bold mb-0">
+                                <i class="fas fa-chart-bar text-danger me-2"></i> Recent Results
+                            </h5>
+                        </div>
+                        <div class="card-body p-0">
+                            {% if recent_results %}
+                            <div class="table-responsive">
+                                <table class="table table-modern mb-0">
+                                    <thead class="bg-light">
+                                        <tr>
+                                            <th class="ps-4">Student</th>
+                                            <th>Subject</th>
+                                            <th>Assessment</th>
+                                            <th>Marks</th>
+                                            <th class="pe-4 text-end">Date</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for result in recent_results %}
+                                        <tr>
+                                            <td class="ps-4">
+                                                <div class="fw-bold text-dark">{{ result.student.user.get_full_name }}
+                                                </div>
+                                            </td>
+                                            <td class="text-secondary align-middle">{{ result.subject.name }}</td>
+                                            <td class="text-secondary align-middle">{{ result.assessment.title }}</td>
+                                            <td class="align-middle">
+                                                <span class="badge badge-modern badge-success">
+                                                    {{ result.marks_obtained }}/{{ result.max_marks }}
+                                                </span>
+                                            </td>
+                                            <td class="pe-4 text-end align-middle text-secondary">{{
+                                                result.recorded_at|date:"M d, Y" }}</td>
+                                        </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                            {% else %}
+                            <div class="text-center py-5 text-muted">
+                                <i class="fas fa-clipboard-list fa-3x mb-3 opacity-50 text-danger"></i>
+                                <p class="mb-0">No results recorded yet.</p>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<script>
+    function toggleSidebar() {
+        const sidebar = document.getElementById('sidebar');
+        const toggleBtn = document.getElementById('sidebarToggle');
+
+        sidebar.classList.toggle('collapsed');
+        document.body.classList.toggle('sidebar-hidden');
+
+        if (sidebar.classList.contains('collapsed')) {
+            toggleBtn.innerHTML = '<i class="fas fa-bars"></i>';
+            toggleBtn.style.left = '15px';
+        } else {
+            toggleBtn.innerHTML = '<i class="fas fa-times"></i>';
+            toggleBtn.style.left = '290px';
+        }
+    }
+</script>
+{% endblock %}

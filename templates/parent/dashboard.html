@@ -1,0 +1,424 @@
+{% extends 'base.html' %}
+
+{% block title %}Parent Dashboard - LMS Portal{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* Sidebar Styles */
+    .sidebar {
+        min-height: 100vh;
+        background: white;
+        box-shadow: 4px 0 20px rgba(0, 0, 0, 0.1);
+        border-radius: 0 20px 20px 0;
+        transition: all 0.3s ease;
+        position: fixed;
+        left: 0;
+        top: 0;
+        z-index: 1000;
+    }
+    
+    .sidebar.collapsed {
+        transform: translateX(-100%);
+    }
+    
+    body.sidebar-hidden {
+        overflow-x: hidden;
+    }
+    
+    .sidebar.collapsed + .main-content {
+        margin-left: 0;
+    }
+    
+    .sidebar-toggle {
+        position: fixed;
+        left: 10px;
+        top: 70px;
+        z-index: 1001;
+        background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+        color: white;
+        border: none;
+        border-radius: 50%;
+        width: 40px;
+        height: 40px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        box-shadow: 0 4px 15px rgba(17, 153, 142, 0.4);
+        transition: all 0.3s ease;
+    }
+    
+    .sidebar-toggle:hover {
+        transform: scale(1.1);
+    }
+    
+    .main-content {
+        margin-left: 250px;
+        transition: all 0.3s ease;
+    }
+    
+    .main-content.expanded {
+        margin-left: 0;
+    }
+    
+    .sidebar-profile {
+        text-align: center;
+        padding: 30px 20px;
+        background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+        border-radius: 0 20px 0 0;
+        color: white;
+    }
+    
+    .sidebar-avatar {
+        width: 100px;
+        height: 100px;
+        border-radius: 50%;
+        background: white;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 2.5rem;
+        color: #11998e;
+        margin-bottom: 15px;
+        box-shadow: 0 5px 20px rgba(0, 0, 0, 0.2);
+    }
+    
+    .sidebar-name {
+        font-weight: 600;
+        font-size: 1.1rem;
+    }
+    
+    .sidebar-role {
+        font-size: 0.85rem;
+        opacity: 0.9;
+    }
+    
+    .sidebar nav a {
+        padding: 18px 25px;
+        display: block;
+        color: #555;
+        text-decoration: none;
+        border-bottom: 1px solid #f5f5f5;
+        transition: all 0.3s ease;
+        font-weight: 500;
+    }
+    
+    .sidebar nav a:hover {
+        background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+        color: white;
+        padding-left: 35px;
+    }
+    
+    .sidebar nav a.active {
+        background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+        color: white;
+        box-shadow: 0 4px 15px rgba(17, 153, 142, 0.4);
+    }
+    
+    .sidebar nav a i {
+        width: 30px;
+        text-align: center;
+        margin-right: 10px;
+    }
+    
+    /* Welcome Card */
+    .welcome-card {
+        background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+        color: white;
+        border-radius: 25px;
+        padding: 40px;
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .welcome-card::before {
+        content: '';
+        position: absolute;
+        top: -50px;
+        right: -50px;
+        width: 200px;
+        height: 200px;
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 50%;
+    }
+    
+    .welcome-title {
+        font-size: 2rem;
+        font-weight: 700;
+    }
+    
+    /* Child Card */
+    .child-card {
+        border-radius: 20px;
+        overflow: hidden;
+        margin-bottom: 30px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+    }
+    
+    .child-header {
+        background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+        color: white;
+        padding: 25px;
+        position: relative;
+    }
+    
+    .child-header::after {
+        content: '';
+        position: absolute;
+        bottom: -20px;
+        left: 30px;
+        width: 60px;
+        height: 60px;
+        background: white;
+        border-radius: 50%;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+    }
+    
+    .child-avatar {
+        width: 60px;
+        height: 60px;
+        background: white;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+        color: #11998e;
+    }
+    
+    .child-body {
+        padding: 30px;
+        background: white;
+    }
+    
+    /* Stats Cards */
+    .stat-card {
+        border-radius: 15px;
+        padding: 20px;
+        text-align: center;
+        transition: all 0.3s ease;
+    }
+    
+    .stat-card:hover {
+        transform: translateY(-5px);
+    }
+    
+    .stat-card.success {
+        background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+        color: white;
+    }
+    
+    .stat-icon {
+        font-size: 2rem;
+        margin-bottom: 10px;
+    }
+    
+    .stat-value {
+        font-size: 2rem;
+        font-weight: 700;
+    }
+    
+    /* Table */
+    .table {
+        margin-bottom: 0;
+    }
+    
+    .table thead th {
+        background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+        color: white;
+        border: none;
+        padding: 12px;
+    }
+    
+    .table tbody td {
+        padding: 12px;
+        vertical-align: middle;
+    }
+    
+    .table tbody tr:hover {
+        background: #f8f9fa;
+    }
+    
+    /* Buttons */
+    .btn-success {
+        background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+        border: none;
+        border-radius: 10px;
+        padding: 10px 20px;
+        font-weight: 500;
+    }
+    
+    .btn-success:hover {
+        background: linear-gradient(135deg, #0f8a7d 0%, #2dd66d 100%);
+        transform: translateY(-2px);
+    }
+    
+    /* Event Items */
+    .event-item {
+        padding: 15px;
+        border-radius: 15px;
+        margin-bottom: 15px;
+        background: linear-gradient(135deg, #f5f7fa 0%, #e8ecf1 100%);
+        border-left: 4px solid #11998e;
+    }
+    
+    .event-title {
+        font-weight: 600;
+        color: #333;
+    }
+    
+    .event-date {
+        font-size: 0.85rem;
+        color: #11998e;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Sidebar Toggle Button -->
+<button class="sidebar-toggle" id="sidebarToggle" onclick="toggleSidebar()">
+    <i class="fas fa-bars"></i>
+</button>
+
+<div class="row">
+    <!-- Sidebar -->
+    <div class="col-md-3 sidebar" id="sidebar">
+        <div class="sidebar-profile">
+            <div class="sidebar-avatar">
+                <i class="fas fa-user-friends"></i>
+            </div>
+            <div class="sidebar-name">{{ user.get_full_name }}</div>
+            <div class="sidebar-role">Parent Portal</div>
+        </div>
+        <nav>
+            <a href="{% url 'parent_dashboard' %}" class="active">
+                <i class="fas fa-home"></i> Dashboard
+            </a>
+            <a href="{% url 'parent_events' %}">
+                <i class="fas fa-calendar-alt"></i> Events
+            </a>
+        </nav>
+    </div>
+    
+    <!-- Main Content -->
+    <div class="col-md-9 main-content" id="mainContent">
+        <div class="container-fluid py-4">
+            <!-- Welcome Card -->
+            <div class="welcome-card mb-4">
+                <div class="welcome-title">Welcome, {{ user.get_first_name }}! 👋</div>
+                <p>Monitor your children's academic progress</p>
+            </div>
+            
+            <!-- Children Overview -->
+            {% for child in child_data %}
+            <div class="child-card">
+                <div class="child-header d-flex align-items-center">
+                    <div class="child-avatar me-3">
+                        <i class="fas fa-child"></i>
+                    </div>
+                    <div>
+                        <h4 class="mb-1">{{ child.profile.user.get_full_name }}</h4>
+                        <p class="mb-0"><i class="fas fa-id-card me-2"></i>Student ID: {{ child.profile.student_id }}</p>
+                    </div>
+                </div>
+                <div class="child-body">
+                    <div class="row mb-4">
+                        <div class="col-md-4">
+                            <div class="stat-card success">
+                                <div class="stat-icon"><i class="fas fa-calendar-check"></i></div>
+                                <div class="stat-value">{{ child.attendance_summary.percentage|default:0 }}%</div>
+                                <div>Attendance</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <h5 class="mb-3"><i class="fas fa-chart-bar me-2"></i>Recent Results</h5>
+                    {% if child.recent_results %}
+                        <div class="table-responsive">
+                            <table class="table">
+                                <thead>
+                                    <tr>
+                                        <th>Subject</th>
+                                        <th>Marks</th>
+                                        <th>Date</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for result in child.recent_results %}
+                                    <tr>
+                                        <td><strong>{{ result.subject.name }}</strong></td>
+                                        <td><span class="badge bg-success">{{ result.marks_obtained }}/{{ result.max_marks }}</span></td>
+                                        <td>{{ result.recorded_at|date:"M d, Y" }}</td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <p class="text-muted">No results yet</p>
+                    {% endif %}
+                    
+                    <div class="mt-4">
+                        <a href="{% url 'parent_child_results' child.profile.id %}" class="btn btn-success me-2">
+                            <i class="fas fa-chart-bar me-1"></i> View All Results
+                        </a>
+                        <a href="{% url 'parent_child_attendance' child.profile.id %}" class="btn btn-success">
+                            <i class="fas fa-calendar-check me-1"></i> View Attendance
+                        </a>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+            
+            <!-- Upcoming Events -->
+            <div class="card" style="border-radius: 20px;">
+                <div class="card-header" style="background: white; padding: 20px; border-bottom: 2px solid #f0f0f0;">
+                    <h5 class="mb-0"><i class="fas fa-calendar-alt me-2 text-success"></i>Upcoming Events</h5>
+                </div>
+                <div class="card-body">
+                    {% if events %}
+                        {% for event in events %}
+                        <div class="event-item">
+                            <div class="d-flex gap-3">
+                                {% if event.image %}
+                                <div class="flex-shrink-0">
+                                    <img src="{{ event.image.url }}" alt="{{ event.title }}" class="rounded" style="width: 50px; height: 50px; object-fit: cover;">
+                                </div>
+                                {% endif %}
+                                <div class="flex-grow-1">
+                                    <div class="event-title">{{ event.title }}</div>
+                                    <div class="event-date">
+                                        <i class="fas fa-calendar me-1"></i> {{ event.start_date|date:"M d, Y" }} - {{ event.end_date|date:"M d, Y" }}
+                                        <span class="badge bg-success ms-2">{{ event.get_event_type_display }}</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                        <p class="text-muted text-center">No upcoming events</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function toggleSidebar() {
+        const sidebar = document.getElementById('sidebar');
+        const toggleBtn = document.getElementById('sidebarToggle');
+        
+        sidebar.classList.toggle('collapsed');
+        document.body.classList.toggle('sidebar-hidden');
+        
+        if (sidebar.classList.contains('collapsed')) {
+            toggleBtn.innerHTML = '<i class="fas fa-bars"></i>';
+            toggleBtn.style.left = '10px';
+        } else {
+            toggleBtn.innerHTML = '<i class="fas fa-times"></i>';
+            toggleBtn.style.left = '260px';
+        }
+    }
+</script>
+{% endblock %}

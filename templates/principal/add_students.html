@@ -1,0 +1,268 @@
+{% extends 'base.html' %}
+
+{% block title %}Add Students - LMS{% endblock %}
+
+{% block extra_css %}
+<style>
+    .form-card {
+        background: linear-gradient(135deg, rgba(255,255,255,0.95) 0%, rgba(255,255,255,0.85) 100%);
+        backdrop-filter: blur(10px);
+        border-radius: 1rem;
+        padding: 1.5rem;
+        border: 1px solid rgba(255, 255, 255, 0.5);
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+    }
+    
+    .form-card h2 {
+        font-family: 'Outfit', sans-serif;
+        font-weight: 700;
+        color: #1E293B;
+        margin-bottom: 1.25rem;
+        padding-bottom: 0.75rem;
+        border-bottom: 2px solid #E2E8F0;
+    }
+    
+    .form-section-title {
+        font-family: 'Outfit', sans-serif;
+        font-weight: 600;
+        color: #64748B;
+        font-size: 0.85rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        margin-bottom: 0.75rem;
+        padding-bottom: 0.5rem;
+        border-bottom: 1px solid #E2E8F0;
+    }
+    
+    .info-box {
+        background: linear-gradient(135deg, rgba(59, 130, 246, 0.1) 0%, rgba(96, 165, 250, 0.1) 100%);
+        border-radius: 1rem;
+        padding: 1.25rem;
+        border: 1px solid rgba(59, 130, 246, 0.2);
+    }
+    
+    .info-box h3 {
+        font-family: 'Outfit', sans-serif;
+        font-weight: 700;
+        color: #3B82F6;
+        font-size: 1rem;
+        margin-bottom: 0.75rem;
+    }
+    
+    .info-box ol {
+        margin: 0;
+        padding-left: 1.25rem;
+    }
+    
+    .info-box li {
+        color: #3B82F6;
+        font-size: 0.85rem;
+        margin-bottom: 0.25rem;
+    }
+    
+    .sample-code {
+        background: #1E293B;
+        border-radius: 0.75rem;
+        padding: 1rem;
+        font-family: 'Monaco', 'Consolas', monospace;
+        font-size: 0.75rem;
+        color: #E2E8F0;
+        overflow-x: auto;
+    }
+    
+    .page-header {
+        background: linear-gradient(135deg, rgba(59, 130, 246, 0.1) 0%, rgba(96, 165, 250, 0.1) 100%);
+        border-radius: 1.5rem;
+        padding: 2rem;
+        margin-bottom: 2rem;
+        border: 1px solid rgba(59, 130, 246, 0.2);
+    }
+    
+    .page-header h1 {
+        font-family: 'Outfit', sans-serif;
+        font-weight: 800;
+        font-size: 2rem;
+        color: #1E293B;
+        margin-bottom: 0.25rem;
+    }
+    
+    .page-header p {
+        color: #64748B;
+        margin: 0;
+    }
+    
+    .back-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.5rem 1rem;
+        background: rgba(100, 116, 139, 0.1);
+        color: #64748B;
+        border-radius: 2rem;
+        font-weight: 600;
+        transition: all 0.3s;
+    }
+    
+    .back-btn:hover {
+        background: #64748B;
+        color: white;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <!-- Page Header -->
+    <div class="page-header">
+        <div class="d-flex justify-content-between align-items-start flex-wrap gap-3">
+            <div>
+                <h1><i class="fas fa-user-graduate me-2 text-info"></i>Add Students</h1>
+                <p>Add single student or bulk upload via CSV</p>
+            </div>
+            <a href="{% url 'admin_setup' %}" class="back-btn">
+                <i class="fas fa-arrow-left"></i> Back to Setup
+            </a>
+        </div>
+    </div>
+
+    <!-- Messages -->
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{% if message.tags == 'error' %}danger{% elif message.tags == 'success' %}success{% elif message.tags == 'warning' %}warning{% else %}info{% endif %} alert-dismissible fade show" role="alert">
+                <i class="fas fa-{% if message.tags == 'error' %}exclamation-circle{% elif message.tags == 'success' %}check-circle{% elif message.tags == 'warning' %}exclamation-triangle{% else %}info-circle{% endif %} me-2"></i>
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <div class="row g-4">
+        <!-- Single Student Form -->
+        <div class="col-lg-6">
+            <div class="form-card">
+                <h2><i class="fas fa-user-plus me-2 text-primary"></i>Add Single Student</h2>
+                <form method="POST">
+                    {% csrf_token %}
+                    <input type="hidden" name="add_single" value="1">
+                    
+                    <div class="form-section-title">Personal Information</div>
+                    
+                    <div class="row g-3 mb-3">
+                        <div class="col-6">
+                            <label class="form-label fw-semibold">First Name *</label>
+                            <input type="text" name="first_name" required class="form-control form-modern" placeholder="First Name">
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label fw-semibold">Last Name</label>
+                            <input type="text" name="last_name" class="form-control form-modern" placeholder="Last Name">
+                        </div>
+                    </div>
+
+                    <div class="form-section-title mt-4">Account Information</div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Username *</label>
+                        <input type="text" name="username" required class="form-control form-modern" placeholder="Unique username">
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Email *</label>
+                        <input type="email" name="email" required class="form-control form-modern" placeholder="email@example.com">
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Password *</label>
+                        <input type="password" name="password" required class="form-control form-modern" placeholder="Enter password">
+                    </div>
+
+                    <div class="form-section-title mt-4">Academic Information</div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Student ID</label>
+                        <input type="text" name="student_id" class="form-control form-modern" placeholder="e.g., STU001">
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Grade *</label>
+                        <select name="grade" required class="form-control form-modern">
+                            <option value="">-- Select Grade --</option>
+                            {% for grade in grades %}
+                            <option value="{{ grade.id }}">{{ grade.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Section</label>
+                        <input type="text" name="section" class="form-control form-modern" placeholder="e.g., A">
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Stream</label>
+                        <select name="stream" class="form-control form-modern">
+                            <option value="">-- Select Stream --</option>
+                            {% for stream in streams %}
+                            <option value="{{ stream.id }}">{{ stream.code }} - {{ stream.get_name_display }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary-gradient w-100">
+                        <i class="fas fa-user-plus"></i> Add Student
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Bulk Upload Form -->
+        <div class="col-lg-6">
+            <div class="form-card">
+                <h2><i class="fas fa-file-csv me-2 text-success"></i>Bulk Upload Students (CSV)</h2>
+                
+                <div class="info-box mb-4">
+                    <h3><i class="fas fa-info-circle me-1"></i> CSV Format Instructions:</h3>
+                    <ol>
+                        <li>First Name</li>
+                        <li>Last Name</li>
+                        <li>Username</li>
+                        <li>Email</li>
+                        <li>Student ID</li>
+                        <li>Grade (e.g., "11th Grade")</li>
+                        <li>Section (optional)</li>
+                        <li>Stream Code (optional, e.g., "MPC")</li>
+                    </ol>
+                    <p class="mt-2 mb-0 small">
+                        Default password for all bulk uploaded students: <strong class="text-primary">student123</strong>
+                    </p>
+                </div>
+                
+                <form method="POST" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    <input type="hidden" name="bulk_upload" value="1">
+                    
+                    <div class="mb-4">
+                        <label class="form-label fw-semibold">Select CSV File</label>
+                        <input type="file" name="csv_file" accept=".csv" class="form-control form-modern" required>
+                    </div>
+                    
+                    <button type="submit" class="btn w-100 py-2" style="background: linear-gradient(135deg, #10B981 0%, #34D399 100%); color: white; border-radius: 2rem; font-weight: 600;">
+                        <i class="fas fa-upload me-2"></i> Upload CSV
+                    </button>
+                </form>
+
+                <!-- Sample CSV -->
+                <div class="mt-4 pt-4" style="border-top: 1px solid #E2E8F0;">
+                    <h4 class="fw-semibold mb-3" style="font-family: 'Outfit', sans-serif;">
+                        <i class="fas fa-file-code me-2 text-muted"></i>Sample CSV Format:
+                    </h4>
+                    <div class="sample-code">
+                        first_name,last_name,username,email,student_id,grade,section,stream<br>
+                        John,Doe,johndoe,john@example.com,STU001,11th Grade,A,MPC<br>
+                        Jane,Smith,janesmith,jane@example.com,STU002,11th Grade,B,BIPC
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

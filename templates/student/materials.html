@@ -1,0 +1,55 @@
+{% extends 'base.html' %}
+
+{% block title %}Study Materials - Student Portal{% endblock %}
+
+{% block content %}
+<div class="container mt-4 slide-in">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="text-primary fw-bold mb-0">
+            <i class="fas fa-file-download me-2"></i> Study Materials
+        </h2>
+        <a href="{% url 'student_dashboard' %}" class="btn btn-modern btn-light">
+            <i class="fas fa-arrow-left me-2"></i> Back to Dashboard
+        </a>
+    </div>
+
+    <div class="glass-card fade-in-up">
+        <div class="card-header bg-transparent border-bottom px-4 py-3">
+            <h5 class="mb-0 text-dark fw-bold">
+                <i class="fas fa-folder-open text-primary me-2"></i> Available Materials
+            </h5>
+        </div>
+        <div class="card-body px-4 py-4">
+            {% if materials %}
+            <div class="row g-4">
+                {% for material in materials %}
+                <div class="col-md-6 col-lg-4">
+                    <div class="glass-card h-100 border shadow-sm p-4 d-flex flex-column">
+                        <div class="d-flex justify-content-between align-items-start mb-3">
+                            <h6 class="mb-0 fw-bold text-dark text-truncate" title="{{ material.title }}"><i
+                                    class="fas fa-file-pdf text-danger me-2"></i> {{ material.title }}</h6>
+                        </div>
+                        <p class="mb-3 text-secondary small flex-grow-1">{{ material.description|truncatewords:15 }}</p>
+                        <div class="mb-3 text-secondary small">
+                            <div><i class="fas fa-book text-primary me-1"></i> {{ material.subject.name }}</div>
+                            <div><i class="fas fa-user-tie text-primary me-1"></i> {{ material.uploaded_by.get_full_name
+                                }}</div>
+                            <div><i class="far fa-calendar-alt text-primary me-1"></i> {{ material.uploaded_at|date:"d M
+                                Y" }}</div>
+                        </div>
+                        <a href="{{ material.file.url }}" class="btn btn-sm btn-modern btn-primary mt-auto w-100"
+                            download><i class="fas fa-download me-1"></i> Download File</a>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="text-center py-5 text-muted">
+                <i class="fas fa-folder-open fa-3x mb-3 opacity-50 text-secondary"></i>
+                <p class="mb-0">No study materials available.</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,64 @@
+{% extends 'base.html' %}
+
+{% block title %}My Classes - Student Portal{% endblock %}
+
+{% block content %}
+<div class="container mt-4 slide-in">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="text-primary fw-bold mb-0">
+            <i class="fas fa-book-reader me-2"></i> My Class Schedule
+        </h2>
+        <a href="{% url 'student_dashboard' %}" class="btn btn-modern btn-light">
+            <i class="fas fa-arrow-left me-2"></i> Back to Dashboard
+        </a>
+    </div>
+
+    <div class="glass-card fade-in-up">
+        <div class="card-header bg-transparent border-bottom px-4 py-3">
+            <h5 class="mb-0 text-dark fw-bold">
+                <i class="fas fa-calendar-week text-primary me-2"></i> Weekly Timetable
+            </h5>
+        </div>
+        <div class="card-body p-0">
+            {% if schedules %}
+            <div class="table-responsive">
+                <table class="table table-modern mb-0">
+                    <thead class="bg-light">
+                        <tr>
+                            <th class="ps-4">Day</th>
+                            <th>Time</th>
+                            <th>Subject</th>
+                            <th>Room</th>
+                            <th class="pe-4">Faculty</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for schedule in schedules %}
+                        <tr>
+                            <td class="ps-4 text-dark fw-bold align-middle">{{ schedule.get_day_of_week_display }}</td>
+                            <td class="text-secondary align-middle fw-medium"><i
+                                    class="far fa-clock text-primary me-1"></i> {{ schedule.start_time|time:"g:i A" }} -
+                                {{ schedule.end_time|time:"g:i A" }}</td>
+                            <td class="text-secondary align-middle">{{ schedule.subject.name }}</td>
+                            <td class="text-secondary align-middle"><i class="fas fa-door-open text-primary me-1"></i>
+                                {{ schedule.room }}</td>
+                            <td class="pe-4 text-secondary align-middle">
+                                <span class="badge bg-light text-dark border"><i
+                                        class="fas fa-chalkboard-teacher text-primary me-1"></i> {{
+                                    schedule.faculty.get_full_name }}</span>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="text-center py-5 text-muted">
+                <i class="fas fa-calendar-times fa-3x mb-3 opacity-50 text-secondary"></i>
+                <p class="mb-0">No class schedule available.</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

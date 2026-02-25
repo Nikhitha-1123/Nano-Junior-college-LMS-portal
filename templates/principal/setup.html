@@ -1,0 +1,337 @@
+{% extends 'base.html' %}
+
+{% block title %}Admin Setup - LMS{% endblock %}
+
+{% block extra_css %}
+<style>
+    .setup-card {
+        background: linear-gradient(135deg, rgba(255,255,255,0.9) 0%, rgba(255,255,255,0.7) 100%);
+        backdrop-filter: blur(10px);
+        border-radius: 1rem;
+        padding: 2rem;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        border: 1px solid rgba(255, 255, 255, 0.5);
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+    }
+    
+    .setup-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+    }
+    
+    .setup-card .card-icon {
+        width: 60px;
+        height: 60px;
+        border-radius: 1rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.75rem;
+    }
+    
+    .setup-card.streams .card-icon { background: linear-gradient(135deg, #4F46E5 0%, #7C3AED 100%); color: white; }
+    .setup-card.grades .card-icon { background: linear-gradient(135deg, #10B981 0%, #34D399 100%); color: white; }
+    .setup-card.sections .card-icon { background: linear-gradient(135deg, #8B5CF6 0%, #A78BFA 100%); color: white; }
+    .setup-card.subjects .card-icon { background: linear-gradient(135deg, #F59E0B 0%, #FBBF24 100%); color: white; }
+    .setup-card.faculty .card-icon { background: linear-gradient(135deg, #EF4444 0%, #F87171 100%); color: white; }
+    .setup-card.students .card-icon { background: linear-gradient(135deg, #3B82F6 0%, #60A5FA 100%); color: white; }
+    
+    .setup-card .count-number {
+        font-size: 2.5rem;
+        font-weight: 800;
+        font-family: 'Outfit', sans-serif;
+        line-height: 1;
+    }
+    
+    .setup-card .card-label {
+        font-size: 0.9rem;
+        color: #64748B;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        font-weight: 600;
+    }
+    
+    .setup-card .card-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        margin-top: 1rem;
+        padding: 0.5rem 1rem;
+        border-radius: 2rem;
+        font-weight: 600;
+        transition: all 0.3s;
+    }
+    
+    .setup-card.streams .card-link { background: rgba(79, 70, 229, 0.1); color: #4F46E5; }
+    .setup-card.streams .card-link:hover { background: #4F46E5; color: white; }
+    
+    .setup-card.grades .card-link { background: rgba(16, 185, 129, 0.1); color: #10B981; }
+    .setup-card.grades .card-link:hover { background: #10B981; color: white; }
+    
+    .setup-card.sections .card-link { background: rgba(139, 92, 246, 0.1); color: #8B5CF6; }
+    .setup-card.sections .card-link:hover { background: #8B5CF6; color: white; }
+    
+    .setup-card.subjects .card-link { background: rgba(245, 158, 11, 0.1); color: #F59E0B; }
+    .setup-card.subjects .card-link:hover { background: #F59E0B; color: white; }
+    
+    .setup-card.faculty .card-link { background: rgba(239, 68, 68, 0.1); color: #EF4444; }
+    .setup-card.faculty .card-link:hover { background: #EF4444; color: white; }
+    
+    .setup-card.students .card-link { background: rgba(59, 130, 246, 0.1); color: #3B82F6; }
+    .setup-card.students .card-link:hover { background: #3B82F6; color: white; }
+    
+    /* Quick Action Cards */
+    .quick-action-card {
+        padding: 1.5rem;
+        border-radius: 1rem;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        border: 1px solid rgba(255, 255, 255, 0.5);
+    }
+    
+    .quick-action-card:hover {
+        transform: translateX(10px);
+    }
+    
+    .quick-action-card h5 {
+        font-family: 'Outfit', sans-serif;
+        font-weight: 700;
+        margin-bottom: 0.25rem;
+    }
+    
+    .quick-action-card p {
+        font-size: 0.85rem;
+        margin: 0;
+        opacity: 0.8;
+    }
+    
+    /* Setup Guide */
+    .setup-guide {
+        background: linear-gradient(135deg, rgba(255,255,255,0.9) 0%, rgba(255,255,255,0.7) 100%);
+        backdrop-filter: blur(10px);
+        border-radius: 1rem;
+        padding: 2rem;
+        border: 1px solid rgba(255, 255, 255, 0.5);
+    }
+    
+    .setup-guide ol {
+        padding-left: 1.5rem;
+    }
+    
+    .setup-guide li {
+        padding: 0.5rem 0;
+        color: #374151;
+    }
+    
+    .setup-guide li strong {
+        color: #1E293B;
+    }
+    
+    .setup-guide .step-number {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 28px;
+        height: 28px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #4F46E5 0%, #7C3AED 100%);
+        color: white;
+        font-weight: 700;
+        font-size: 0.85rem;
+        margin-right: 0.5rem;
+    }
+    
+    /* Page Header */
+    .page-header {
+        background: linear-gradient(135deg, rgba(79, 70, 229, 0.1) 0%, rgba(124, 58, 237, 0.1) 100%);
+        border-radius: 1.5rem;
+        padding: 2.5rem;
+        margin-bottom: 2rem;
+        border: 1px solid rgba(79, 70, 229, 0.2);
+    }
+    
+    .page-header h1 {
+        font-family: 'Outfit', sans-serif;
+        font-weight: 800;
+        font-size: 2.5rem;
+        background: linear-gradient(135deg, #4F46E5 0%, #7C3AED 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        margin-bottom: 0.5rem;
+    }
+    
+    .page-header p {
+        color: #64748B;
+        font-size: 1.1rem;
+        margin: 0;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <!-- Page Header -->
+    <div class="page-header">
+        <h1><i class="fas fa-cogs me-3"></i>Admin Setup</h1>
+        <p>Initial Configuration - Set up your institution for the new academic year</p>
+    </div>
+
+    <!-- Status Cards -->
+    <div class="row g-4 mb-5">
+        <!-- Streams -->
+        <div class="col-md-6 col-lg-4">
+            <div class="setup-card streams">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <div class="card-label mb-2">Streams</div>
+                        <div class="count-number">{{ streams_count }}</div>
+                    </div>
+                    <div class="card-icon">
+                        <i class="fas fa-stream"></i>
+                    </div>
+                </div>
+                <a href="{% url 'manage_streams' %}" class="card-link">
+                    Manage Streams <i class="fas fa-arrow-right"></i>
+                </a>
+            </div>
+        </div>
+
+        <!-- Grades -->
+        <div class="col-md-6 col-lg-4">
+            <div class="setup-card grades">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <div class="card-label mb-2">Grades</div>
+                        <div class="count-number">{{ grades_count }}</div>
+                    </div>
+                    <div class="card-icon">
+                        <i class="fas fa-graduation-cap"></i>
+                    </div>
+                </div>
+                <a href="{% url 'manage_grades' %}" class="card-link">
+                    Manage Grades <i class="fas fa-arrow-right"></i>
+                </a>
+            </div>
+        </div>
+
+        <!-- Sections -->
+        <div class="col-md-6 col-lg-4">
+            <div class="setup-card sections">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <div class="card-label mb-2">Sections</div>
+                        <div class="count-number">{{ sections_count }}</div>
+                    </div>
+                    <div class="card-icon">
+                        <i class="fas fa-layer-group"></i>
+                    </div>
+                </div>
+                <a href="{% url 'manage_grades' %}" class="card-link">
+                    Manage Sections <i class="fas fa-arrow-right"></i>
+                </a>
+            </div>
+        </div>
+
+        <!-- Subjects -->
+        <div class="col-md-6 col-lg-4">
+            <div class="setup-card subjects">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <div class="card-label mb-2">Subjects</div>
+                        <div class="count-number">{{ subjects_count }}</div>
+                    </div>
+                    <div class="card-icon">
+                        <i class="fas fa-book-open"></i>
+                    </div>
+                </div>
+                <a href="{% url 'assign_subjects' %}" class="card-link">
+                    Assign Subjects <i class="fas fa-arrow-right"></i>
+                </a>
+            </div>
+        </div>
+
+        <!-- Faculty -->
+        <div class="col-md-6 col-lg-4">
+            <div class="setup-card faculty">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <div class="card-label mb-2">Faculty</div>
+                        <div class="count-number">{{ faculty_count }}</div>
+                    </div>
+                    <div class="card-icon">
+                        <i class="fas fa-chalkboard-teacher"></i>
+                    </div>
+                </div>
+                <a href="{% url 'add_faculty' %}" class="card-link">
+                    Add Faculty <i class="fas fa-arrow-right"></i>
+                </a>
+            </div>
+        </div>
+
+        <!-- Students -->
+        <div class="col-md-6 col-lg-4">
+            <div class="setup-card students">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <div class="card-label mb-2">Students</div>
+                        <div class="count-number">{{ students_count }}</div>
+                    </div>
+                    <div class="card-icon">
+                        <i class="fas fa-user-graduate"></i>
+                    </div>
+                </div>
+                <a href="{% url 'add_students' %}" class="card-link">
+                    Add Students <i class="fas fa-arrow-right"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <h2 class="fw-bold mb-4" style="font-family: 'Outfit', sans-serif; color: #1E293B;">
+        <i class="fas fa-bolt text-warning me-2"></i>Quick Setup Flow
+    </h2>
+    <div class="row g-3 mb-5">
+        <div class="col-md-6 col-lg-3">
+            <a href="{% url 'manage_streams' %}" class="quick-action-card d-block text-decoration-none" style="background: linear-gradient(135deg, rgba(79, 70, 229, 0.1) 0%, rgba(124, 58, 237, 0.1) 100%);">
+                <h5 class="text-primary"><span class="step-number">1</span> Create Streams</h5>
+                <p class="text-muted">Set up MPC, BIPC, CEC, etc.</p>
+            </a>
+        </div>
+        <div class="col-md-6 col-lg-3">
+            <a href="{% url 'manage_grades' %}" class="quick-action-card d-block text-decoration-none" style="background: linear-gradient(135deg, rgba(16, 185, 129, 0.1) 0%, rgba(52, 211, 153, 0.1) 100%);">
+                <h5 class="text-success"><span class="step-number">2</span> Create Grades</h5>
+                <p class="text-muted">Add classes (1st - 12th)</p>
+            </a>
+        </div>
+        <div class="col-md-6 col-lg-3">
+            <a href="{% url 'assign_subjects' %}" class="quick-action-card d-block text-decoration-none" style="background: linear-gradient(135deg, rgba(245, 158, 11, 0.1) 0%, rgba(251, 191, 36, 0.1) 100%);">
+                <h5 class="text-warning"><span class="step-number">3</span> Assign Subjects</h5>
+                <p class="text-muted">Link subjects to sections</p>
+            </a>
+        </div>
+        <div class="col-md-6 col-lg-3">
+            <a href="{% url 'add_students' %}" class="quick-action-card d-block text-decoration-none" style="background: linear-gradient(135deg, rgba(59, 130, 246, 0.1) 0%, rgba(96, 165, 250, 0.1) 100%);">
+                <h5 class="text-info"><span class="step-number">4</span> Add Students</h5>
+                <p class="text-muted">Single or bulk CSV upload</p>
+            </a>
+        </div>
+    </div>
+
+    <!-- Setup Guide -->
+    <div class="setup-guide">
+        <h3 class="fw-bold mb-4" style="font-family: 'Outfit', sans-serif;">
+            <i class="fas fa-clipboard-list text-primary me-2"></i>Setup Guide
+        </h3>
+        <ol>
+            <li><strong>Create Streams</strong> - Set up MPC (Mathematics), BIPC (Biology), CEC, MEC, etc. for Intermediate college</li>
+            <li><strong>Create Grades</strong> - Add class levels (1st Grade to 12th Grade)</li>
+            <li><strong>Create Sections</strong> - Add sections (A, B, C) for each grade with academic year</li>
+            <li><strong>Add Subjects</strong> - Create subjects (Mathematics, Physics, Chemistry, etc.) and assign to streams</li>
+            <li><strong>Assign Subjects</strong> - Link subjects to specific class sections</li>
+            <li><strong>Add Faculty</strong> - Register teachers with user accounts and profiles</li>
+            <li><strong>Add Students</strong> - Add students individually or bulk upload via CSV file</li>
+        </ol>
+    </div>
+</div>
+{% endblock %}

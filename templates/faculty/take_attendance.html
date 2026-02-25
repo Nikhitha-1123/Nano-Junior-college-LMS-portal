@@ -1,0 +1,62 @@
+{% extends 'base.html' %}
+
+{% block title %}Take Attendance - Faculty Portal{% endblock %}
+
+{% block content %}
+<div class="container mt-4 slide-in">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="text-primary fw-bold mb-0">
+            <i class="fas fa-clipboard-list me-2"></i> Take Attendance
+        </h2>
+        <a href="{% url 'faculty_attendance' %}" class="btn btn-modern btn-light">
+            <i class="fas fa-arrow-left me-2"></i> Back to Attendance
+        </a>
+    </div>
+
+    <div class="glass-card fade-in-up">
+        <div class="card-header bg-transparent border-bottom px-4 py-3">
+            <h5 class="mb-0 text-dark fw-bold">
+                <i class="fas fa-user-check text-primary me-2"></i> Mark Student Attendance
+            </h5>
+        </div>
+        <div class="card-body px-4 py-4">
+            <form method="POST" action="{% url 'faculty_take_attendance' %}" class="needs-validation" autocomplete="off">
+                {% csrf_token %}
+                <div class="row">
+                    <div class="col-md-4 mb-3">
+                        <label for="class_section" class="form-label fw-bold text-secondary">Class / Section</label>
+                        <select name="class_section" id="class_section" class="form-control form-select" required>
+                            <option value="">Select Class</option>
+                            {% for class_section in class_sections %}
+                            <option value="{{ class_section.id }}">{{ class_section.grade.name }} - {{ class_section.section }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <label for="subject" class="form-label fw-bold text-secondary">Subject</label>
+                        <select name="subject" id="subject" class="form-control form-select" required>
+                            <option value="">Select Subject</option>
+                            {% for subject in subjects %}
+                            <option value="{{ subject.id }}">{{ subject.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <label for="date" class="form-label fw-bold text-secondary">Date</label>
+                        <input type="date" name="date" id="date" class="form-control" required value="{{ today|date:'Y-m-d' }}">
+                    </div>
+                </div>
+                <div class="mb-4">
+                    <label class="form-label fw-bold text-secondary">Students</label>
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle me-2"></i> Select a class to see students for attendance marking.
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-modern btn-primary py-2">
+                    <i class="fas fa-save me-2"></i> Save Attendance
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

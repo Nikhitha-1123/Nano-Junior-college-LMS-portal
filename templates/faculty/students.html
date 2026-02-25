@@ -1,0 +1,72 @@
+{% extends 'base.html' %}
+
+{% block title %}Students - Faculty Portal{% endblock %}
+
+{% block content %}
+<div class="container mt-4 slide-in">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="text-primary fw-bold mb-0">
+            <i class="fas fa-users me-2"></i> My Students
+        </h2>
+        <a href="{% url 'faculty_dashboard' %}" class="btn btn-modern btn-light">
+            <i class="fas fa-arrow-left me-2"></i> Back to Dashboard
+        </a>
+    </div>
+
+    <div class="glass-card fade-in-up">
+        <div class="card-header bg-transparent border-bottom px-4 py-3">
+            <h5 class="mb-0 text-dark fw-bold">
+                <i class="fas fa-user-graduate text-primary me-2"></i> Enrolled Students
+            </h5>
+        </div>
+        <div class="card-body p-0">
+            {% if students %}
+            <div class="table-responsive">
+                <table class="table table-modern mb-0">
+                    <thead class="bg-light">
+                        <tr>
+                            <th class="ps-4">Student ID</th>
+                            <th>Name</th>
+                            <th>Grade</th>
+                            <th>Section</th>
+                            <th>Email</th>
+                            <th class="pe-4 text-end">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for student in students %}
+                        <tr>
+                            <td class="ps-4 text-dark fw-bold align-middle">{{ student.student_id }}</td>
+                            <td class="align-middle">
+                                <div class="d-flex align-items-center">
+                                    <div class="avatar-circle bg-primary text-white me-3 d-flex align-items-center justify-content-center"
+                                        style="width: 40px; height: 40px; border-radius: 50%; font-weight: bold;">
+                                        {{ student.user.first_name.0|default:student.user.username.0|upper }}
+                                    </div>
+                                    <span class="text-secondary fw-medium">{{ student.user.get_full_name }}</span>
+                                </div>
+                            </td>
+                            <td class="text-secondary align-middle">{{ student.grade|default:"N/A" }}</td>
+                            <td class="text-secondary align-middle">{{ student.section|default:"N/A" }}</td>
+                            <td class="text-secondary align-middle">{{ student.user.email }}</td>
+                            <td class="pe-4 align-middle text-end">
+                                <a href="{% url 'faculty_student_detail' student.id %}"
+                                    class="btn btn-sm btn-modern btn-primary text-nowrap">
+                                    <i class="fas fa-eye me-1"></i> View
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="text-center py-5 text-muted">
+                <i class="fas fa-users-slash fa-3x mb-3 opacity-50 text-secondary"></i>
+                <p class="mb-0">No students assigned yet.</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

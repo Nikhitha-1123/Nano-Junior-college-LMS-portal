@@ -1,0 +1,234 @@
+{% extends 'base.html' %}
+
+{% block title %}Take Quiz - {{ assessment.title }}{% endblock %}
+
+{% block extra_css %}
+<style>
+    .quiz-container {
+        max-width: 800px;
+        margin: 0 auto;
+    }
+    
+    .timer-display {
+        position: fixed;
+        top: 80px;
+        right: 20px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 15px 25px;
+        border-radius: 50px;
+        font-size: 1.5rem;
+        font-weight: bold;
+        box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        z-index: 1000;
+    }
+    
+    .timer-warning {
+        background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        animation: pulse 1s infinite;
+    }
+    
+    @keyframes pulse {
+        0%, 100% { transform: scale(1); }
+        50% { transform: scale(1.05); }
+    }
+    
+    .question-card {
+        background: white;
+        border-radius: 15px;
+        padding: 25px;
+        margin-bottom: 20px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    }
+    
+    .question-number {
+        background: var(--primary);
+        color: white;
+        width: 35px;
+        height: 35px;
+        border-radius: 50%;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: bold;
+        margin-right: 10px;
+    }
+    
+    .option-label {
+        display: flex;
+        align-items: center;
+        padding: 15px;
+        border: 2px solid #e0e0e0;
+        border-radius: 10px;
+        margin-bottom: 10px;
+        cursor: pointer;
+        transition: all 0.3s;
+    }
+    
+    .option-label:hover {
+        border-color: var(--primary);
+        background: #f8f9ff;
+    }
+    
+    .option-label input:checked + span {
+        font-weight: bold;
+        color: var(--primary);
+    }
+    
+    .option-label input:checked {
+        accent-color: var(--primary);
+    }
+    
+    .answer-textarea {
+        width: 100%;
+        min-height: 150px;
+        padding: 15px;
+        border: 2px solid #e0e0e0;
+        border-radius: 10px;
+        font-size: 1rem;
+        resize: vertical;
+    }
+    
+    .answer-textarea:focus {
+        outline: none;
+        border-color: var(--primary);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Timer Display -->
+<div class="timer-display" id="timerDisplay">
+    <i class="fas fa-clock me-2"></i>
+    <span id="timeRemaining">{{ time_limit }}:00</span>
+</div>
+
+<div class="container mt-4 quiz-container">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="text-primary fw-bold mb-1">{{ assessment.title }}</h2>
+            <div class="text-muted">
+                <span class="me-3"><i class="fas fa-book me-1"></i> {{ assessment.subject.name }}</span>
+                <span class="me-3"><i class="fas fa-star me-1"></i> {{ assessment.total_marks }} marks</span>
+                <span><i class="fas fa-list me-1"></i> {{ questions.count }} questions</span>
+            </div>
+        </div>
+    </div>
+
+    {% if assessment.instructions %}
+    <div class="alert alert-info mb-4">
+        <h5><i class="fas fa-info-circle me-2"></i> Instructions</h5>
+        <p class="mb-0">{{ assessment.instructions }}</p>
+    </div>
+    {% endif %}
+
+    <form method="POST" id="quizForm">
+        {% csrf_token %}
+        
+        {% for question in questions %}
+        <div class="question-card">
+            <div class="d-flex align-items-center mb-3">
+                <span class="question-number">{{ forloop.counter }}</span>
+                <span class="badge bg-{% if question.question_type == 'mcq' %}info{% elif question.question_type == 'short' %}warning{% else %}success{% endif %}">
+                    {{ question.get_question_type_display }}
+                </span>
+                <span class="ms-auto badge bg-secondary">{{ question.marks }} marks</span>
+            </div>
+            
+            <h5 class="mb-4">{{ question.question_text }}</h5>
+            
+            {% if question.question_type == 'mcq' %}
+                {% if question.options %}
+                <div class="options-container">
+                    {% for key, value in question.options.items %}
+                    <label class="option-label">
+                        <input type="radio" name="question_{{ question.id }}" value="{{ key }}" 
+                            {% if student_assessment.answers|get_item:question.id|stringformat:"s" == key %}checked{% endif %}>
+                        <span class="ms-3"><strong>{{ key }}:</strong> {{ value }}</span>
+                    </label>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <p class="text-muted">No options available for this question.</p>
+                {% endif %}
+                
+            {% elif question.question_type == 'true_false' %}
+                <div class="options-container">
+                    <label class="option-label">
+                        <input type="radio" name="question_{{ question.id }}" value="True">
+                        <span class="ms-3">True</span>
+                    </label>
+                    <label class="option-label">
+                        <input type="radio" name="question_{{ question.id }}" value="False">
+                        <span class="ms-3">False</span>
+                    </label>
+                </div>
+                
+            {% elif question.question_type == 'short' %}
+                <textarea name="question_{{ question.id }}" class="answer-textarea" 
+                    placeholder="Write your answer here...">{% if student_assessment.answers %}{{ student_assessment.answers|get_item:question.id }}{% endif %}</textarea>
+                
+            {% elif question.question_type == 'long' %}
+                <textarea name="question_{{ question.id }}" class="answer-textarea" 
+                    style="min-height: 200px;" placeholder="Write your detailed answer here...">{% if student_assessment.answers %}{{ student_assessment.answers|get_item:question.id }}{% endif %}</textarea>
+            {% endif %}
+        </div>
+        {% empty %}
+        <div class="alert alert-warning">
+            <i class="fas fa-exclamation-triangle me-2"></i> No questions available for this quiz yet.
+        </div>
+        {% endfor %}
+
+        <div class="glass-card p-4 mb-4">
+            <div class="d-flex justify-content-between align-items-center">
+                <a href="{% url 'student_assessments' %}" class="btn btn-modern btn-light">
+                    <i class="fas fa-arrow-left me-2"></i> Back to Assessments
+                </a>
+                <button type="submit" class="btn btn-modern btn-primary btn-lg">
+                    <i class="fas fa-paper-plane me-2"></i> Submit Quiz
+                </button>
+            </div>
+        </div>
+    </form>
+</div>
+
+<script>
+    // Timer functionality
+    let timeLimit = {{ time_limit }};
+    let timeRemaining = timeLimit * 60;
+    const timerDisplay = document.getElementById('timeRemaining');
+    const timerContainer = document.getElementById('timerDisplay');
+    
+    function updateTimer() {
+        const minutes = Math.floor(timeRemaining / 60);
+        const seconds = timeRemaining % 60;
+        timerDisplay.textContent = `${minutes}:${seconds.toString().padStart(2, '0')}`;
+        
+        // Add warning class when time is low
+        if (timeRemaining <= 300) { // 5 minutes
+            timerContainer.classList.add('timer-warning');
+        }
+        
+        if (timeRemaining <= 0) {
+            // Auto-submit the form
+            document.getElementById('quizForm').submit();
+        } else {
+            timeRemaining--;
+            setTimeout(updateTimer, 1000);
+        }
+    }
+    
+    // Start the timer
+    updateTimer();
+    
+    // Warn before leaving the page
+    window.onbeforeunload = function() {
+        return "Are you sure you want to leave? Your quiz progress will be lost!";
+    };
+    
+    // Remove warning on form submit
+    document.getElementById('quizForm').addEventListener('submit', function() {
+        window.onbeforeunload = null;
+    });
+</script>
+{% endblock %}

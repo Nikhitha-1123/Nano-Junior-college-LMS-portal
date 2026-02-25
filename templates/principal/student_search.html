@@ -1,0 +1,131 @@
+{% extends 'base.html' %}
+{% load custom_filters %}
+
+{% block title %}Student Search - Principal Portal{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2><i class="fas fa-search"></i> Search Student</h2>
+    
+    <div class="card mt-3">
+        <div class="card-header bg-primary text-white">
+            <h5 class="mb-0">Search by Student ID</h5>
+        </div>
+        <div class="card-body">
+            <form method="GET" action="{% url 'principal_search_student' %}">
+                <div class="row">
+                    <div class="col-md-8">
+                        <input type="text" name="student_id" class="form-control" placeholder="Enter Student ID (e.g., STU001)" value="{{ request.GET.student_id|default:'' }}">
+                    </div>
+                    <div class="col-md-4">
+                        <button type="submit" class="btn btn-primary w-100"><i class="fas fa-search"></i> Search</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    {% if student %}
+    <div class="card mt-3">
+        <div class="card-header bg-success text-white">
+            <h5 class="mb-0">Student Details: {{ student.student_id }}</h5>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-6">
+                    <p><strong>Name:</strong> {{ student.user.get_full_name }}</p>
+                    <p><strong>Email:</strong> {{ student.user.email }}</p>
+                    <p><strong>Class:</strong> {{ student.class_section }}</p>
+                </div>
+                <div class="col-md-6">
+                    <p><strong>Roll Number:</strong> {{ student.roll_number }}</p>
+                    <p><strong>Phone:</strong> {{ student.phone|default:"N/A" }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="card mt-3">
+        <div class="card-header bg-info text-white">
+            <h5 class="mb-0">Academic Results</h5>
+        </div>
+        <div class="card-body">
+            {% if results %}
+            <div class="table-responsive">
+                <table class="table table-striped">
+                    <thead>
+                        <tr>
+                            <th>Subject</th>
+                            <th>Exam Type</th>
+                            <th>Marks</th>
+                            <th>Total</th>
+                            <th>Grade</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for result in results %}
+                        <tr>
+                            <td>{{ result.subject.name }}</td>
+                            <td>{{ result.exam_type }}</td>
+                            <td>{{ result.marks_obtained }}</td>
+                            <td>{{ result.total_marks }}</td>
+                            <td>
+                                {% if result.marks_obtained >= result.total_marks|multiply:0.9 %}A+{% elif result.marks_obtained >= result.total_marks|multiply:0.8 %}A{% elif result.marks_obtained >= result.total_marks|multiply:0.7 %}B+{% elif result.marks_obtained >= result.total_marks|multiply:0.6 %}B{% elif result.marks_obtained >= result.total_marks|multiply:0.5 %}C{% else %}F{% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <p class="text-muted">No results available.</p>
+            {% endif %}
+        </div>
+    </div>
+    
+    <div class="card mt-3">
+        <div class="card-header bg-warning text-dark">
+            <h5 class="mb-0">Attendance Record</h5>
+        </div>
+        <div class="card-body">
+            {% if attendance %}
+            <div class="table-responsive">
+                <table class="table table-striped">
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Subject</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for record in attendance %}
+                        <tr>
+                            <td>{{ record.date|date:"d M Y" }}</td>
+                            <td>{{ record.subject.name }}</td>
+                            <td>
+                                {% if record.status == 'present' %}
+                                <span class="badge bg-success">Present</span>
+                                {% elif record.status == 'absent' %}
+                                <span class="badge bg-danger">Absent</span>
+                                {% else %}
+                                <span class="badge bg-warning">{{ record.status }}</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <p class="text-muted">No attendance records available.</p>
+            {% endif %}
+        </div>
+    </div>
+    {% endif %}
+    
+    <div class="mt-3">
+        <a href="{% url 'principal_dashboard' %}" class="btn btn-secondary"><i class="fas fa-arrow-left"></i> Back to Dashboard</a>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,144 @@
+{% extends 'base.html' %}
+
+{% block title %}Faculty Detail - Principal Portal{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="text-primary fw-bold">
+            <i class="fas fa-chalkboard-teacher me-2"></i> Faculty Details
+        </h2>
+        <a href="{% url 'principal_all_faculty' %}" class="btn btn-modern btn-light">
+            <i class="fas fa-arrow-left me-2"></i> Back to Faculty
+        </a>
+    </div>
+
+    <div class="glass-card fade-in-up">
+        <div class="card-header bg-transparent border-bottom px-4 py-3">
+            <h5 class="mb-0 text-dark fw-bold">
+                <i class="fas fa-id-card text-primary me-2"></i> {{ faculty.user.get_full_name }}
+            </h5>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-6">
+                    <p><strong>Employee ID:</strong> {{ faculty.employee_id }}</p>
+                    <p><strong>Email:</strong> {{ faculty.user.email }}</p>
+                    <p><strong>Department:</strong> {{ faculty.department|default:"N/A" }}</p>
+                </div>
+                <div class="col-md-6">
+                    <p><strong>Qualification:</strong> {{ faculty.qualification|default:"N/A" }}</p>
+                    <p><strong>Phone:</strong> {{ faculty.phone|default:"N/A" }}</p>
+                    <p><strong>Join Date:</strong> {{ faculty.join_date|date:"d M Y"|default:"N/A" }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="glass-card fade-in-up mt-4">
+        <div class="card-header bg-transparent border-bottom px-4 py-3">
+            <h5 class="mb-0 text-dark fw-bold">
+                <i class="fas fa-book text-primary me-2"></i> Assigned Classes
+            </h5>
+        </div>
+        <div class="card-body">
+            {% if class_sections %}
+            <div class="table-responsive">
+                <table class="table table-modern">
+                    <thead>
+                        <tr>
+                            <th>Class Name</th>
+                            <th>Section</th>
+                            <th>Subject</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for class in class_sections %}
+                        <tr>
+                            <td>{{ class.name }}</td>
+                            <td>{{ class.section }}</td>
+                            <td>{{ class.subject.name|default:"N/A" }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <p class="text-muted">No classes assigned.</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="glass-card fade-in-up mt-4">
+        <div class="card-header bg-transparent border-bottom px-4 py-3">
+            <h5 class="mb-0 text-dark fw-bold">
+                <i class="fas fa-clipboard-check text-primary me-2"></i> Assessments Created
+            </h5>
+        </div>
+        <div class="card-body">
+            {% if assessments %}
+            <div class="table-responsive">
+                <table class="table table-modern">
+                    <thead>
+                        <tr>
+                            <th>Title</th>
+                            <th>Subject</th>
+                            <th>Class</th>
+                            <th>Date</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for assessment in assessments %}
+                        <tr>
+                            <td>{{ assessment.title }}</td>
+                            <td>{{ assessment.subject.name }}</td>
+                            <td>{{ assessment.class_section.name }}</td>
+                            <td>{{ assessment.date|date:"d M Y" }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <p class="text-muted">No assessments created.</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="glass-card fade-in-up mt-4">
+        <div class="card-header bg-transparent border-bottom px-4 py-3">
+            <h5 class="mb-0 text-dark fw-bold">
+                <i class="fas fa-chart-bar text-primary me-2"></i> Recent Results Entry
+            </h5>
+        </div>
+        <div class="card-body">
+            {% if results %}
+            <div class="table-responsive">
+                <table class="table table-modern">
+                    <thead>
+                        <tr>
+                            <th>Student</th>
+                            <th>Subject</th>
+                            <th>Marks</th>
+                            <th>Date</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for result in results %}
+                        <tr>
+                            <td>{{ result.student.user.get_full_name }}</td>
+                            <td>{{ result.subject.name }}</td>
+                            <td>{{ result.marks_obtained }}/{{ result.total_marks }}</td>
+                            <td>{{ result.recorded_at|date:"d M Y" }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <p class="text-muted">No results entered.</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

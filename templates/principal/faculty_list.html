@@ -1,0 +1,93 @@
+{% extends 'base.html' %}
+
+{% block title %}Faculty Monitoring - Principal Portal{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2><i class="fas fa-users"></i> Monitor Faculty</h2>
+    
+    <div class="card mt-3">
+        <div class="card-header bg-primary text-white">
+            <h5 class="mb-0">All Faculty Members</h5>
+        </div>
+        <div class="card-body">
+            {% if faculty_members %}
+            <div class="table-responsive">
+                <table class="table table-striped">
+                    <thead>
+                        <tr>
+                            <th>Employee ID</th>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Subjects</th>
+                            <th>Classes</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for faculty in faculty_members %}
+                        <tr>
+                            <td>{{ faculty.employee_id }}</td>
+                            <td>{{ faculty.user.get_full_name }}</td>
+                            <td>{{ faculty.user.email }}</td>
+                            <td>
+                                {% for subject in faculty.subjects.all %}
+                                <span class="badge bg-info">{{ subject.name }}</span>
+                                {% empty %}
+                                <span class="text-muted">No subjects</span>
+                                {% endfor %}
+                            </td>
+                            <td>{{ faculty.class_assigned|default:"-" }}</td>
+                            <td>
+                                <a href="{% url 'principal_faculty_detail' faculty.id %}" class="btn btn-sm btn-info"><i class="fas fa-eye"></i> View</a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <p class="text-muted">No faculty members found.</p>
+            {% endif %}
+        </div>
+    </div>
+    
+    <div class="card mt-3">
+        <div class="card-header bg-success text-white">
+            <h5 class="mb-0">Faculty Performance Overview</h5>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-4">
+                    <div class="card bg-light">
+                        <div class="card-body text-center">
+                            <h3>{{ total_faculty }}</h3>
+                            <p>Total Faculty</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card bg-light">
+                        <div class="card-body text-center">
+                            <h3>{{ total_subjects }}</h3>
+                            <p>Subjects Handled</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card bg-light">
+                        <div class="card-body text-center">
+                            <h3>{{ total_classes }}</h3>
+                            <p>Classes Managed</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="mt-3">
+        <a href="{% url 'principal_dashboard' %}" class="btn btn-secondary"><i class="fas fa-arrow-left"></i> Back to Dashboard</a>
+    </div>
+</div>
+{% endblock %}

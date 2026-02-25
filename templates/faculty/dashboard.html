@@ -1,0 +1,365 @@
+{% extends 'base.html' %}
+
+{% block title %}Faculty Dashboard - LMS Portal{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* Functional Layout Styles */
+    .sidebar {
+        min-height: 100vh;
+        transition: var(--transition-normal);
+        position: fixed;
+        left: 0;
+        top: 0;
+        z-index: 1000;
+        width: 280px;
+    }
+
+    .sidebar.collapsed {
+        transform: translateX(-100%);
+    }
+
+    body.sidebar-hidden {
+        overflow-x: hidden;
+    }
+
+    .sidebar.collapsed+.main-content {
+        margin-left: 0;
+    }
+
+    .sidebar-toggle {
+        position: fixed;
+        left: 15px;
+        top: 85px;
+        z-index: 1001;
+        background: var(--gradient-secondary);
+        color: white;
+        border: none;
+        border-radius: 50%;
+        width: 45px;
+        height: 45px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        box-shadow: var(--shadow-md);
+        transition: var(--transition-bounce);
+    }
+
+    .sidebar-toggle:hover {
+        transform: scale(1.1);
+        box-shadow: 0 0 20px rgba(236, 72, 153, 0.4);
+    }
+
+    .main-content {
+        margin-left: 280px;
+        transition: var(--transition-normal);
+        padding-top: 2rem;
+    }
+
+    /* Quick Actions */
+    .quick-action-btn {
+        padding: 1.2rem;
+        border-radius: var(--border-radius-md);
+        font-weight: 600;
+        transition: var(--transition-bounce);
+        border: none;
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        margin-bottom: 1rem;
+        color: white;
+        text-decoration: none;
+    }
+
+    .quick-action-btn:hover {
+        transform: translateX(10px);
+        color: white;
+    }
+
+    .quick-action-btn.pink {
+        background: var(--gradient-secondary);
+        box-shadow: 0 5px 15px rgba(236, 72, 153, 0.3);
+    }
+
+    .quick-action-btn.purple {
+        background: var(--gradient-primary);
+        box-shadow: 0 5px 15px rgba(79, 70, 229, 0.3);
+    }
+
+    .quick-action-btn.orange {
+        background: var(--gradient-warning);
+        box-shadow: 0 5px 15px rgba(245, 158, 11, 0.3);
+    }
+
+    .quick-action-btn.teal {
+        background: var(--gradient-success);
+        box-shadow: 0 5px 15px rgba(16, 185, 129, 0.3);
+    }
+
+    .quick-action-btn i {
+        font-size: 1.5rem;
+        background: rgba(255, 255, 255, 0.2);
+        padding: 0.8rem;
+        border-radius: var(--border-radius-sm);
+    }
+
+    /* Event Items */
+    .event-item {
+        padding: 1rem;
+        border-radius: var(--border-radius-md);
+        margin-bottom: 1rem;
+        background: rgba(255, 255, 255, 0.5);
+        transition: var(--transition-fast);
+        border-left: 4px solid var(--secondary);
+    }
+
+    .event-item:hover {
+        transform: translateX(10px);
+        background: white;
+        box-shadow: var(--shadow-md);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Sidebar Toggle Button -->
+<button class="sidebar-toggle" id="sidebarToggle" onclick="toggleSidebar()">
+    <i class="fas fa-bars"></i>
+</button>
+
+<div class="row m-0">
+    <!-- Sidebar -->
+    <div class="sidebar sidebar-glass" id="sidebar">
+        <div class="text-center pb-4 mb-4 border-bottom border-light">
+            <div class="d-inline-flex align-items-center justify-content-center bg-white rounded-circle shadow-sm mb-3 text-secondary"
+                style="width: 80px; height: 80px; font-size: 2rem;">
+                <i class="fas fa-chalkboard-teacher"></i>
+            </div>
+            <h5 class="fw-bold text-dark mb-1">{{ user.get_full_name }}</h5>
+            <div class="text-secondary small">{{ faculty_profile.department|default:'Faculty' }}</div>
+        </div>
+        <nav>
+            <a href="{% url 'faculty_dashboard' %}" class="active">
+                <i class="fas fa-home text-center" style="width: 25px;"></i> Dashboard
+            </a>
+            <a href="{% url 'faculty_attendance' %}">
+                <i class="fas fa-calendar-check text-center" style="width: 25px;"></i> Attendance
+            </a>
+            <a href="{% url 'faculty_assessments' %}">
+                <i class="fas fa-file-alt text-center" style="width: 25px;"></i> Assessments
+            </a>
+            <a href="{% url 'faculty_results' %}">
+                <i class="fas fa-chart-bar text-center" style="width: 25px;"></i> Results
+            </a>
+            <a href="{% url 'faculty_classes' %}">
+                <i class="fas fa-clock text-center" style="width: 25px;"></i> Classes
+            </a>
+            <a href="{% url 'faculty_materials' %}">
+                <i class="fas fa-book text-center" style="width: 25px;"></i> Materials
+            </a>
+            <a href="{% url 'faculty_events' %}">
+                <i class="fas fa-calendar-alt text-center" style="width: 25px;"></i> Events
+            </a>
+        </nav>
+    </div>
+
+    <!-- Main Content -->
+    <div class="col main-content" id="mainContent">
+        <div class="container-fluid pe-4 pb-4">
+
+            <!-- Welcome Card -->
+            <div
+                class="glass-card bg-secondary bg-opacity-10 border-0 mb-4 p-5 position-relative overflow-hidden slide-in">
+                <div class="position-absolute rounded-circle bg-white opacity-25"
+                    style="width: 300px; height: 300px; top: -150px; right: -50px;"></div>
+                <div class="position-absolute rounded-circle bg-secondary bg-opacity-25"
+                    style="width: 200px; height: 200px; bottom: -50px; left: -50px; filter: blur(40px);"></div>
+
+                <h2 class="fw-bold text-secondary mb-2 position-relative z-1">Welcome, {{ user.get_first_name }}! 👋
+                </h2>
+                <div class="text-dark fs-5 position-relative z-1">
+                    <span class="d-inline-flex align-items-center gap-2">
+                        <i class="fas fa-id-card text-secondary opacity-75"></i> Employee ID: {{ faculty_profile.employee_id|default:'N/A' }}
+                    </span>
+                </div>
+            </div>
+
+            <!-- Stats Cards -->
+            <div class="row mb-5 fade-in-up stagger-1">
+                <div class="col-md-4 mb-4 mb-md-0">
+                    <div class="stat-panel stat-primary h-100">
+                        <div class="stat-icon"><i class="fas fa-users-class"></i></div>
+                        <div class="stat-content">
+                            <div class="stat-value">{{ class_sections.count }}</div>
+                            <div class="stat-label">My Classes</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4 mb-4 mb-md-0">
+                    <div class="stat-panel stat-danger h-100">
+                        <div class="stat-icon"><i class="fas fa-file-alt"></i></div>
+                        <div class="stat-content">
+                            <div class="stat-value">{{ assessments.count }}</div>
+                            <div class="stat-label">Assessments</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="stat-panel stat-warning h-100">
+                        <div class="stat-icon"><i class="fas fa-calendar-star"></i></div>
+                        <div class="stat-content">
+                            <div class="stat-value">{{ events.count }}</div>
+                            <div class="stat-label">Upcoming Events</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row fade-in-up stagger-2">
+                <!-- Left Column (Quick Actions) -->
+                <div class="col-lg-6 mb-4">
+                    <div class="glass-card h-100">
+                        <div class="card-header border-bottom-0 pb-0">
+                            <h5 class="text-dark fw-bold mb-0">
+                                <i class="fas fa-bolt text-warning me-2"></i> Quick Actions
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <a href="{% url 'faculty_take_attendance' %}" class="quick-action-btn pink">
+                                <i class="fas fa-clipboard-check"></i>
+                                <span>Take Attendance</span>
+                            </a>
+                            <a href="{% url 'faculty_create_assessment' %}" class="quick-action-btn purple">
+                                <i class="fas fa-plus-circle"></i>
+                                <span>Create Assessment</span>
+                            </a>
+                            <a href="{% url 'faculty_add_result' %}" class="quick-action-btn orange">
+                                <i class="fas fa-plus"></i>
+                                <span>Add Result</span>
+                            </a>
+                            <a href="{% url 'faculty_upload_material' %}" class="quick-action-btn teal">
+                                <i class="fas fa-upload"></i>
+                                <span>Upload Study Material</span>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Column (Upcoming Events) -->
+                <div class="col-lg-6 mb-4">
+                    <div class="glass-card h-100">
+                        <div class="card-header border-bottom-0 pb-0">
+                            <h5 class="text-dark fw-bold mb-0">
+                                <i class="fas fa-calendar-alt text-secondary me-2"></i> Upcoming Events
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            {% if events %}
+                            {% for event in events %}
+                            <div class="event-item">
+                                <div class="d-flex gap-3">
+                                    {% if event.image %}
+                                    <div class="flex-shrink-0">
+                                        <img src="{{ event.image.url }}" alt="{{ event.title }}" class="rounded" style="width: 50px; height: 50px; object-fit: cover;">
+                                    </div>
+                                    {% endif %}
+                                    <div class="flex-grow-1">
+                                        <div class="fw-bold text-dark mb-1">{{ event.title }}</div>
+                                        <div class="d-flex align-items-center gap-2 text-secondary small">
+                                            <span><i class="fas fa-calendar text-secondary me-1"></i> {{ event.start_date|date:"M d, Y" }} - {{ event.end_date|date:"M d, Y" }}</span>
+                                        </div>
+                                        <div class="d-flex align-items-center gap-2 mt-1">
+                                            <span class="badge bg-secondary bg-opacity-10 text-secondary small">{{ event.get_event_type_display }}</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                            {% else %}
+                            <div class="text-center py-4 text-muted">
+                                <i class="fas fa-calendar-day fa-3x mb-3 opacity-50 text-secondary"></i>
+                                <p class="mb-0">No upcoming events.</p>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Assessments -->
+            <div class="row fade-in-up stagger-3">
+                <div class="col-12">
+                    <div class="glass-card border-0 shadow-sm">
+                        <div class="card-header bg-white border-bottom pb-3 pt-4 px-4 d-flex justify-content-between align-items-center">
+                            <h5 class="text-dark fw-bold mb-0">
+                                <i class="fas fa-file-alt text-primary me-2"></i> Recent Assessments
+                            </h5>
+                        </div>
+                        <div class="card-body p-0">
+                            {% if assessments %}
+                            <div class="table-responsive">
+                                <table class="table table-modern mb-0">
+                                    <thead class="bg-light">
+                                        <tr>
+                                            <th class="ps-4">Title</th>
+                                            <th>Subject</th>
+                                            <th>Class</th>
+                                            <th>Date</th>
+                                            <th class="pe-4 text-end">Status</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for assessment in assessments %}
+                                        <tr>
+                                            <td class="ps-4">
+                                                <div class="fw-bold text-dark">{{ assessment.title }}</div>
+                                            </td>
+                                            <td class="text-secondary align-middle">{{ assessment.subject.name }}</td>
+                                            <td class="text-secondary align-middle">{{ assessment.class_section.grade.name }} - {{ assessment.class_section.section }}</td>
+                                            <td class="text-secondary align-middle">{{ assessment.start_date|date:"M d, Y" }}</td>
+                                            <td class="pe-4 text-end align-middle">
+                                                {% if assessment.is_active %}
+                                                <span class="badge badge-modern badge-success"><i class="fas fa-circle text-success me-1" style="font-size:0.5rem"></i> Active</span>
+                                                {% else %}
+                                                <span class="badge badge-modern bg-light text-secondary border border-secondary"><i class="fas fa-circle text-secondary me-1" style="font-size:0.5rem"></i> Inactive</span>
+                                                {% endif %}
+                                            </td>
+                                        </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                            {% else %}
+                            <div class="text-center py-5 text-muted">
+                                <i class="fas fa-file-invoice fa-3x mb-3 opacity-50 text-primary"></i>
+                                <p class="mb-0">No assessments created yet.</p>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<script>
+    function toggleSidebar() {
+        const sidebar = document.getElementById('sidebar');
+        const toggleBtn = document.getElementById('sidebarToggle');
+
+        sidebar.classList.toggle('collapsed');
+        document.body.classList.toggle('sidebar-hidden');
+
+        if (sidebar.classList.contains('collapsed')) {
+            toggleBtn.innerHTML = '<i class="fas fa-bars"></i>';
+            toggleBtn.style.left = '15px';
+        } else {
+            toggleBtn.innerHTML = '<i class="fas fa-times"></i>';
+            toggleBtn.style.left = '290px';
+        }
+    }
+</script>
+{% endblock %}

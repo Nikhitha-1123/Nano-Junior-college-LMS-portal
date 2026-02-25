@@ -1,0 +1,238 @@
+{% extends 'base.html' %}
+
+{% block title %}Login - LMS Portal{% endblock %}
+
+{% block extra_css %}
+<style>
+    .login-page {
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: var(--bg-gradient);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .login-page::before {
+        content: '';
+        position: absolute;
+        top: -50%;
+        left: -50%;
+        width: 200%;
+        height: 200%;
+        background: radial-gradient(circle, rgba(255, 255, 255, 0.1) 0%, transparent 60%);
+        animation: rotate 30s linear infinite;
+    }
+
+    @keyframes rotate {
+        from {
+            transform: rotate(0deg);
+        }
+
+        to {
+            transform: rotate(360deg);
+        }
+    }
+
+    .login-card {
+        padding: 3rem;
+        max-width: 480px;
+        width: 100%;
+        position: relative;
+        z-index: 10;
+        margin: 2rem;
+    }
+
+    .login-logo {
+        text-align: center;
+        margin-bottom: 2rem;
+    }
+
+    .login-logo i {
+        font-size: 4rem;
+        background: var(--gradient-primary);
+        -webkit-background-clip: text;
+        background-clip: text;
+        -webkit-text-fill-color: transparent;
+        animation: float 4s ease-in-out infinite;
+    }
+
+    .login-logo h2 {
+        color: var(--dark);
+        font-family: var(--font-heading);
+        font-weight: 700;
+        font-size: 2rem;
+        margin-top: 1rem;
+        margin-bottom: 0.5rem;
+    }
+
+    .form-label {
+        font-weight: 600;
+        color: var(--secondary);
+        margin-bottom: 0.5rem;
+        font-size: 0.95rem;
+    }
+
+    .form-control {
+        border-radius: var(--border-radius-md);
+        padding: 1rem 1.2rem;
+        border: 2px solid rgba(255, 255, 255, 0.2);
+        transition: var(--transition-normal);
+        background: rgba(255, 255, 255, 0.6);
+        font-size: 1rem;
+        color: var(--dark);
+        backdrop-filter: blur(5px);
+    }
+
+    .form-control:focus {
+        border-color: var(--primary);
+        box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.15);
+        background: white;
+    }
+
+    .role-selector {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0.8rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .role-btn {
+        padding: 1rem 0.5rem;
+        border: 2px solid rgba(255, 255, 255, 0.5);
+        border-radius: var(--border-radius-md);
+        background: rgba(255, 255, 255, 0.4);
+        color: var(--secondary);
+        font-weight: 600;
+        cursor: pointer;
+        transition: var(--transition-bounce);
+        text-align: center;
+        backdrop-filter: blur(5px);
+    }
+
+    .role-btn:hover {
+        border-color: var(--primary-light);
+        color: var(--primary);
+        transform: translateY(-2px);
+    }
+
+    .role-btn.active {
+        background: var(--gradient-primary);
+        border-color: transparent;
+        color: white;
+        box-shadow: 0 8px 20px rgba(79, 70, 229, 0.3);
+        transform: translateY(-2px);
+    }
+
+    .role-btn i {
+        display: block;
+        font-size: 1.5rem;
+        margin-bottom: 0.5rem;
+    }
+
+    .login-links {
+        text-align: center;
+        margin-top: 1.5rem;
+    }
+
+    .login-links a {
+        color: var(--primary);
+        text-decoration: none;
+        font-weight: 600;
+        transition: var(--transition-fast);
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .login-links a:hover {
+        color: var(--primary-dark);
+        transform: translateY(-2px);
+    }
+
+    .alert {
+        border-radius: var(--border-radius-md);
+        padding: 1rem 1.2rem;
+        border: none;
+        margin-bottom: 1.5rem;
+        backdrop-filter: blur(10px);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="login-page">
+    <div class="glass-card login-card slide-in">
+        <div class="login-logo">
+            <i class="fas fa-graduation-cap"></i>
+            <h2>LMS Portal</h2>
+            <p class="text-secondary">Welcome back! Please login to continue.</p>
+        </div>
+
+        {% if messages %}
+        {% for message in messages %}
+        <div class="alert alert-{{ message.tags }} alert-dismissible bg-{{ message.tags|default:'primary' }} text-white bg-opacity-75 fade-in"
+            role="alert">
+            <i class="fas fa-info-circle me-2"></i>{{ message }}
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+        {% endfor %}
+        {% endif %}
+
+        <form method="post" class="needs-validation">
+            {% csrf_token %}
+            <div class="mb-4 text-start">
+                <label class="form-label"><i class="fas fa-user text-primary me-2"></i>Username</label>
+                <input type="text" name="username" class="form-control" placeholder="Enter your username" required>
+            </div>
+            <div class="mb-4 text-start">
+                <label class="form-label"><i class="fas fa-lock text-primary me-2"></i>Password</label>
+                <input type="password" name="password" class="form-control" placeholder="Enter your password" required>
+            </div>
+            <div class="mb-4 text-start">
+                <label class="form-label"><i class="fas fa-users text-primary me-2"></i>Login As</label>
+                <div class="role-selector">
+                    <button type="button" class="role-btn active" data-role="student">
+                        <i class="fas fa-user-graduate"></i>
+                        Student
+                    </button>
+                    <button type="button" class="role-btn" data-role="parent">
+                        <i class="fas fa-user-friends"></i>
+                        Parent
+                    </button>
+                    <button type="button" class="role-btn" data-role="faculty">
+                        <i class="fas fa-chalkboard-teacher"></i>
+                        Faculty
+                    </button>
+                    <button type="button" class="role-btn" data-role="principal">
+                        <i class="fas fa-user-tie"></i>
+                        Principal
+                    </button>
+                </div>
+                <input type="hidden" name="role" id="selected_role" value="student">
+            </div>
+
+            <button type="submit" class="btn btn-modern btn-primary w-100 py-3 mt-2 fs-5">
+                <i class="fas fa-sign-in-alt me-2"></i> Login
+            </button>
+        </form>
+
+        <div class="login-links">
+            <a href="{% url 'register' %}">
+                <i class="fas fa-user-plus"></i> Create New Account
+            </a>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.querySelectorAll('.role-btn').forEach(btn => {
+        btn.addEventListener('click', function () {
+            document.querySelectorAll('.role-btn').forEach(b => b.classList.remove('active'));
+            this.classList.add('active');
+            document.getElementById('selected_role').value = this.dataset.role;
+        });
+    });
+</script>
+{% endblock %}

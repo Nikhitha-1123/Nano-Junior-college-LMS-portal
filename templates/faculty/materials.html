@@ -1,0 +1,107 @@
+{% extends 'base.html' %}
+
+{% block title %}Study Materials - Faculty Portal{% endblock %}
+
+{% block content %}
+<div class="container mt-4 slide-in">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="text-primary fw-bold mb-0">
+            <i class="fas fa-file-upload me-2"></i> Manage Study Materials
+        </h2>
+        <a href="{% url 'faculty_dashboard' %}" class="btn btn-modern btn-light">
+            <i class="fas fa-arrow-left me-2"></i> Back to Dashboard
+        </a>
+    </div>
+
+    <div class="row g-4 d-flex">
+        <!-- Upload Form -->
+        <div class="col-lg-5 fade-in-up stagger-1">
+            <div class="glass-card mb-4 h-100">
+                <div class="card-header bg-transparent border-bottom px-4 py-3">
+                    <h5 class="mb-0 text-dark fw-bold">
+                        <i class="fas fa-cloud-upload-alt text-primary me-2"></i> Upload New Material
+                    </h5>
+                </div>
+                <div class="card-body px-4 py-4">
+                    <form method="POST" enctype="multipart/form-data" action="{% url 'faculty_upload_material' %}"
+                        class="needs-validation">
+                        {% csrf_token %}
+                        <div class="mb-3">
+                            <label for="title" class="form-label fw-bold text-secondary">Title</label>
+                            <input type="text" name="title" id="title" class="form-control" required
+                                placeholder="e.g. Chapter 1 Notes">
+                        </div>
+                        <div class="mb-3">
+                            <label for="subject" class="form-label fw-bold text-secondary">Subject</label>
+                            <select name="subject" id="subject" class="form-control form-select" required>
+                                <option value="">Select Subject</option>
+                                {% for subject in subjects %}
+                                <option value="{{ subject.id }}">{{ subject.name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label for="description" class="form-label fw-bold text-secondary">Description</label>
+                            <textarea name="description" id="description" class="form-control" rows="3"
+                                placeholder="Brief description of the material..."></textarea>
+                        </div>
+                        <div class="mb-4">
+                            <label for="file" class="form-label fw-bold text-secondary">File</label>
+                            <input type="file" name="file" id="file" class="form-control" required>
+                        </div>
+                        <button type="submit" class="btn btn-modern btn-primary w-100 py-2">
+                            <i class="fas fa-upload me-2"></i> Upload Material
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Uploaded Materials List -->
+        <div class="col-lg-7 fade-in-up stagger-2">
+            <div class="glass-card h-100">
+                <div class="card-header bg-transparent border-bottom px-4 py-3">
+                    <h5 class="mb-0 text-dark fw-bold">
+                        <i class="fas fa-folder-open text-primary me-2"></i> Uploaded Materials
+                    </h5>
+                </div>
+                <div class="card-body px-4 py-4">
+                    {% if materials %}
+                    <div class="row g-4">
+                        {% for material in materials %}
+                        <div class="col-md-12">
+                            <div class="glass-card border shadow-sm p-4 d-flex flex-column h-100">
+                                <div class="d-flex justify-content-between align-items-start mb-2">
+                                    <h6 class="mb-0 fw-bold text-dark"><i class="fas fa-file-pdf text-danger me-2"></i>
+                                        {{ material.title }}</h6>
+                                    <span class="badge bg-light text-dark border"><i
+                                            class="fas fa-book text-primary me-1"></i> {{ material.subject.name
+                                        }}</span>
+                                </div>
+                                {% if material.description %}
+                                <p class="mb-3 text-secondary small">{{ material.description }}</p>
+                                {% endif %}
+                                <div
+                                    class="d-flex justify-content-between align-items-center mt-auto pt-3 border-top w-100">
+                                    <div class="text-secondary small"><i
+                                            class="far fa-calendar-alt text-primary me-1"></i> {{
+                                        material.uploaded_at|date:"d M Y" }}</div>
+                                    <a href="{{ material.file.url }}" class="btn btn-sm btn-modern btn-primary w-auto"
+                                        download><i class="fas fa-download me-1"></i> Download</a>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <div class="text-center py-5 text-muted">
+                        <i class="fas fa-file-excel fa-3x mb-3 opacity-50 text-secondary"></i>
+                        <p class="mb-0">No materials uploaded yet.</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

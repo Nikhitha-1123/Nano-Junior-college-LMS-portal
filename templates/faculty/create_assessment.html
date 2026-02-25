@@ -1,0 +1,82 @@
+{% extends 'base.html' %}
+
+{% block title %}Create Assessment - Faculty Portal{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="text-primary fw-bold">
+            <i class="fas fa-plus-circle me-2"></i> Create Assessment
+        </h2>
+        <a href="{% url 'faculty_assessments' %}" class="btn btn-modern btn-light">
+            <i class="fas fa-arrow-left me-2"></i> Back to Assessments
+        </a>
+    </div>
+
+    <div class="glass-card fade-in-up">
+        <div class="card-header bg-transparent border-bottom px-4 py-3">
+            <h5 class="mb-0 text-dark fw-bold">
+                <i class="fas fa-clipboard-list text-primary me-2"></i> New Assessment Details
+            </h5>
+        </div>
+        <div class="card-body">
+            <form method="POST" action="{% url 'faculty_create_assessment' %}">
+                {% csrf_token %}
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label for="title" class="form-label">Assessment Title</label>
+                        <input type="text" name="title" id="title" class="form-control" required>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label for="class_section" class="form-label">Class</label>
+                        <select name="class_section" id="class_section" class="form-select" required>
+                            <option value="">Select Class</option>
+                            {% for class in class_sections %}
+                            <option value="{{ class.id }}">{{ class.name }} - {{ class.section }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label for="subject" class="form-label">Subject</label>
+                        <select name="subject" id="subject" class="form-select" required>
+                            <option value="">Select Subject</option>
+                            {% for subject in subjects %}
+                            <option value="{{ subject.id }}">{{ subject.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label for="exam_type" class="form-label">Exam Type</label>
+                        <select name="exam_type" id="exam_type" class="form-select" required>
+                            <option value="unit_test">Unit Test</option>
+                            <option value="mid_term">Mid Term</option>
+                            <option value="final">Final Exam</option>
+                            <option value="quiz">Quiz</option>
+                            <option value="assignment">Assignment</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label for="total_marks" class="form-label">Total Marks</label>
+                        <input type="number" name="total_marks" id="total_marks" class="form-control" required>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label for="date" class="form-label">Date</label>
+                        <input type="date" name="date" id="date" class="form-control" required>
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <label for="description" class="form-label">Description</label>
+                    <textarea name="description" id="description" class="form-control" rows="3"></textarea>
+                </div>
+                <button type="submit" class="btn btn-modern btn-primary">
+                    <i class="fas fa-save me-2"></i> Create Assessment
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

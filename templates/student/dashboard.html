@@ -1,0 +1,371 @@
+{% extends 'base.html' %}
+
+{% block title %}Student Dashboard - LMS Portal{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* Functional Layout Styles */
+    .sidebar {
+        min-height: 100vh;
+        transition: var(--transition-normal);
+        position: fixed;
+        left: 0;
+        top: 0;
+        z-index: 1000;
+        width: 280px;
+    }
+
+    .sidebar.collapsed {
+        transform: translateX(-100%);
+    }
+
+    body.sidebar-hidden {
+        overflow-x: hidden;
+    }
+
+    .sidebar.collapsed+.main-content {
+        margin-left: 0;
+    }
+
+    .sidebar-toggle {
+        position: fixed;
+        left: 15px;
+        top: 85px;
+        z-index: 1001;
+        background: var(--gradient-primary);
+        color: white;
+        border: none;
+        border-radius: 50%;
+        width: 45px;
+        height: 45px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        box-shadow: var(--shadow-md);
+        transition: var(--transition-bounce);
+    }
+
+    .sidebar-toggle:hover {
+        transform: scale(1.1);
+        box-shadow: var(--shadow-glow);
+    }
+
+    .main-content {
+        margin-left: 280px;
+        transition: var(--transition-normal);
+        padding-top: 2rem;
+    }
+
+    /* Empty State */
+    .empty-state {
+        text-align: center;
+        padding: 3rem;
+        color: var(--text-muted);
+    }
+
+    .empty-state i {
+        font-size: 3rem;
+        margin-bottom: 1rem;
+        opacity: 0.5;
+        color: var(--primary-light);
+    }
+
+    /* Event Items */
+    .event-item {
+        padding: 1rem;
+        border-radius: var(--border-radius-md);
+        margin-bottom: 1rem;
+        background: rgba(255, 255, 255, 0.5);
+        transition: var(--transition-fast);
+        border-left: 4px solid var(--primary);
+    }
+
+    .event-item:hover {
+        transform: translateX(10px);
+        background: white;
+        box-shadow: var(--shadow-md);
+    }
+
+    /* Schedule Items */
+    .schedule-item {
+        display: flex;
+        align-items: center;
+        padding: 1rem;
+        border-radius: var(--border-radius-md);
+        margin-bottom: 0.8rem;
+        background: rgba(255, 255, 255, 0.6);
+        transition: var(--transition-fast);
+        border: 1px solid rgba(255, 255, 255, 0.6);
+    }
+
+    .schedule-item:hover {
+        transform: scale(1.02);
+        background: white;
+        box-shadow: var(--shadow-md);
+    }
+
+    .schedule-time {
+        background: var(--gradient-primary);
+        color: white;
+        padding: 0.6rem 1rem;
+        border-radius: var(--border-radius-sm);
+        font-weight: 600;
+        font-size: 0.85rem;
+        min-width: 130px;
+        text-align: center;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Sidebar Toggle Button -->
+<button class="sidebar-toggle" id="sidebarToggle" onclick="toggleSidebar()">
+    <i class="fas fa-bars"></i>
+</button>
+
+<div class="row m-0">
+    <!-- Sidebar -->
+    <div class="sidebar sidebar-glass" id="sidebar">
+        <div class="text-center pb-4 mb-4 border-bottom border-light">
+            <div class="d-inline-flex align-items-center justify-content-center bg-white rounded-circle shadow-sm mb-3 text-primary"
+                style="width: 80px; height: 80px; font-size: 2rem;">
+                <i class="fas fa-user-graduate"></i>
+            </div>
+            <h5 class="fw-bold text-dark mb-1">{{ user.get_full_name }}</h5>
+            <div class="text-secondary small">{{ student_profile.student_id|default:'Student' }}</div>
+        </div>
+        <nav>
+            <a href="{% url 'student_dashboard' %}" class="active">
+                <i class="fas fa-home text-center" style="width: 25px;"></i> Dashboard
+            </a>
+            <a href="{% url 'student_results' %}">
+                <i class="fas fa-chart-bar text-center" style="width: 25px;"></i> My Results
+            </a>
+            <a href="{% url 'student_attendance' %}">
+                <i class="fas fa-calendar-check text-center" style="width: 25px;"></i> Attendance
+            </a>
+            <a href="{% url 'student_classes' %}">
+                <i class="fas fa-clock text-center" style="width: 25px;"></i> Class Schedule
+            </a>
+            <a href="{% url 'student_exams' %}">
+                <i class="fas fa-file-alt text-center" style="width: 25px;"></i> Exams
+            </a>
+            <a href="{% url 'student_materials' %}">
+                <i class="fas fa-book text-center" style="width: 25px;"></i> Study Materials
+            </a>
+            <a href="{% url 'student_assessments' %}">
+                <i class="fas fa-tasks text-center" style="width: 25px;"></i> Assessments
+            </a>
+            <a href="{% url 'student_events' %}">
+                <i class="fas fa-calendar-alt text-center" style="width: 25px;"></i> Events
+            </a>
+            <a href="{% url 'student_chat' %}">
+                <i class="fas fa-comments text-center" style="width: 25px;"></i> Chat w/ Mentor
+            </a>
+        </nav>
+    </div>
+
+    <!-- Main Content -->
+    <div class="col main-content" id="mainContent">
+        <div class="container-fluid pe-4 pb-4">
+
+            <!-- Welcome Card -->
+            <div
+                class="glass-card bg-primary bg-opacity-10 border-0 mb-4 p-5 position-relative overflow-hidden slide-in">
+                <!-- Decorative BG elements -->
+                <div class="position-absolute rounded-circle bg-white opacity-25"
+                    style="width: 300px; height: 300px; top: -150px; right: -50px;"></div>
+                <div class="position-absolute rounded-circle bg-primary bg-opacity-25"
+                    style="width: 200px; height: 200px; bottom: -50px; left: -50px; filter: blur(40px);"></div>
+
+                <h2 class="fw-bold text-primary mb-2 position-relative z-1">Welcome back, {{ user.get_first_name }}! 👋
+                </h2>
+                <div class="text-secondary fs-5 position-relative z-1">
+                    <span class="d-inline-flex align-items-center gap-2 me-4">
+                        <i class="fas fa-id-card text-primary opacity-75"></i> {{
+                        student_profile.student_id|default:'N/A' }}
+                    </span>
+                    {% if student_profile.stream %}
+                    <span class="d-inline-flex align-items-center gap-2">
+                        <i class="fas fa-graduation-cap text-primary opacity-75"></i> {{ student_profile.stream_name }}
+                    </span>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Stats Cards -->
+            <div class="row mb-5 fade-in-up stagger-1">
+                <div class="col-md-4 mb-4 mb-md-0">
+                    <div class="stat-panel stat-primary h-100">
+                        <div class="stat-icon"><i class="fas fa-calendar-check"></i></div>
+                        <div class="stat-content">
+                            <div class="stat-value">{{ attendance_summary.percentage|default:0 }}%</div>
+                            <div class="stat-label">Attendance This Month</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4 mb-4 mb-md-0">
+                    <div class="stat-panel stat-warning h-100">
+                        <div class="stat-icon"><i class="fas fa-tasks"></i></div>
+                        <div class="stat-content">
+                            <div class="stat-value">{{ pending_assessments.count }}</div>
+                            <div class="stat-label">Pending Assessments</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="stat-panel stat-success h-100">
+                        <div class="stat-icon"><i class="fas fa-calendar-star"></i></div>
+                        <div class="stat-content">
+                            <div class="stat-value">{{ events.count }}</div>
+                            <div class="stat-label">Upcoming Events</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row fade-in-up stagger-2">
+                <!-- Left Column -->
+                <div class="col-lg-7 mb-4">
+                    <!-- Today's Schedule -->
+                    <div class="glass-card mb-4">
+                        <div class="card-header border-bottom-0 pb-0">
+                            <h5 class="text-dark fw-bold mb-0">
+                                <i class="fas fa-clock text-primary me-2"></i> Today's Schedule
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            {% if schedules %}
+                            {% for schedule in schedules %}
+                            <div class="schedule-item">
+                                <div class="schedule-time">
+                                    {{ schedule.start_time }} - {{ schedule.end_time }}
+                                </div>
+                                <div class="ps-3 flex-grow-1">
+                                    <div class="fw-bold text-dark">{{ schedule.subject.name }}</div>
+                                    <div class="text-secondary small"><i
+                                            class="fas fa-map-marker-alt me-1 text-primary"></i> {{ schedule.room }}
+                                    </div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                            {% else %}
+                            <div class="empty-state">
+                                <i class="fas fa-calendar-times"></i>
+                                <p class="mb-0">No classes scheduled for today.</p>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <!-- Upcoming Events -->
+                    <div class="glass-card">
+                        <div class="card-header border-bottom-0 pb-0">
+                            <h5 class="text-dark fw-bold mb-0">
+                                <i class="fas fa-calendar-alt text-primary me-2"></i> Upcoming Events
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            {% if events %}
+                            {% for event in events %}
+                            <div class="event-item">
+                                <div class="d-flex gap-3">
+                                    {% if event.image %}
+                                    <div class="flex-shrink-0">
+                                        <img src="{{ event.image.url }}" alt="{{ event.title }}" class="rounded" style="width: 50px; height: 50px; object-fit: cover;">
+                                    </div>
+                                    {% endif %}
+                                    <div class="flex-grow-1">
+                                        <div class="fw-bold text-dark mb-1">{{ event.title }}</div>
+                                        <div class="d-flex align-items-center gap-2 text-secondary small">
+                                            <span><i class="fas fa-calendar text-primary me-1"></i> {{ event.start_date|date:"M d, Y" }} - {{ event.end_date|date:"M d, Y" }}</span>
+                                        </div>
+                                        <div class="d-flex align-items-center gap-2 mt-1">
+                                            <span class="badge bg-primary bg-opacity-10 text-primary small">{{ event.get_event_type_display }}</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                            {% else %}
+                            <div class="empty-state">
+                                <i class="fas fa-calendar-day"></i>
+                                <p class="mb-0">No upcoming events.</p>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Column -->
+                <div class="col-lg-5">
+                    <!-- Recent Results -->
+                    <div class="glass-card h-100">
+                        <div class="card-header border-bottom-0 pb-0">
+                            <h5 class="text-dark fw-bold mb-0">
+                                <i class="fas fa-chart-bar text-primary me-2"></i> Recent Results
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            {% if recent_results %}
+                            <div class="table-responsive">
+                                <table class="table table-modern mt-3">
+                                    <thead>
+                                        <tr>
+                                            <th>Subject/Assessment</th>
+                                            <th class="text-end">Score</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for result in recent_results %}
+                                        <tr>
+                                            <td>
+                                                <div class="fw-bold text-dark">{{ result.subject.name }}</div>
+                                                <div class="text-secondary small">{{ result.assessment.title }}</div>
+                                            </td>
+                                            <td class="text-end align-middle">
+                                                <span class="badge badge-modern badge-success">
+                                                    {{ result.marks_obtained }}/{{ result.max_marks }}
+                                                </span>
+                                                <div class="text-muted" style="font-size: 0.7rem; margin-top: 4px;">{{
+                                                    result.recorded_at|date:"M d" }}</div>
+                                            </td>
+                                        </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                            {% else %}
+                            <div class="empty-state">
+                                <i class="fas fa-chart-line"></i>
+                                <p class="mb-0">No results available yet.</p>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<script>
+    function toggleSidebar() {
+        const sidebar = document.getElementById('sidebar');
+        const toggleBtn = document.getElementById('sidebarToggle');
+
+        sidebar.classList.toggle('collapsed');
+        document.body.classList.toggle('sidebar-hidden');
+
+        if (sidebar.classList.contains('collapsed')) {
+            toggleBtn.innerHTML = '<i class="fas fa-bars"></i>';
+            toggleBtn.style.left = '15px';
+        } else {
+            toggleBtn.innerHTML = '<i class="fas fa-times"></i>';
+            toggleBtn.style.left = '290px';
+        }
+    }
+</script>
+{% endblock %}

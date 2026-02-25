@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+
+{% block title %}Access Denied - LMS{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="alert alert-danger" role="alert">
+        <h4 class="alert-heading"><i class="fas fa-exclamation-triangle"></i> Access Denied</h4>
+        <p>{{ message|default:"You do not have permission to access this page." }}</p>
+        <hr>
+        <p class="mb-0">Please contact the administrator if you believe this is an error.</p>
+    </div>
+    <a href="{% url 'home' %}" class="btn btn-primary">Go to Home</a>
+</div>
+{% endblock %}

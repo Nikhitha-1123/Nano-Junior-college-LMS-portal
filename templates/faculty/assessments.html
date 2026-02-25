@@ -1,0 +1,138 @@
+{% extends 'base.html' %}
+
+{% block title %}Assessments - Faculty Portal{% endblock %}
+
+{% block content %}
+<div class="container mt-4 slide-in">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="text-primary fw-bold mb-0">
+            <i class="fas fa-tasks me-2"></i> Manage Assessments
+        </h2>
+        <a href="{% url 'faculty_dashboard' %}" class="btn btn-modern btn-light">
+            <i class="fas fa-arrow-left me-2"></i> Back to Dashboard
+        </a>
+    </div>
+
+    <div class="row g-4 d-flex">
+        <!-- Create Assessment Form -->
+        <div class="col-12 fade-in-up stagger-1">
+            <div class="glass-card mb-4">
+                <div class="card-header bg-transparent border-bottom px-4 py-3">
+                    <h5 class="mb-0 text-dark fw-bold">
+                        <i class="fas fa-plus-circle text-primary me-2"></i> Create Assessment
+                    </h5>
+                </div>
+                <div class="card-body px-4 py-4">
+                    <form method="POST" action="{% url 'faculty_create_assessment' %}" class="needs-validation">
+                        {% csrf_token %}
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="title" class="form-label fw-bold text-secondary">Title</label>
+                                <input type="text" name="title" id="title" class="form-control" required
+                                    placeholder="e.g. Algebra Quiz 1">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="subject" class="form-label fw-bold text-secondary">Subject</label>
+                                <select name="subject" id="subject" class="form-control form-select" required>
+                                    <option value="">Select Subject</option>
+                                    {% for subject in subjects %}
+                                    <option value="{{ subject.id }}">{{ subject.name }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-4 mb-3">
+                                <label for="assessment_type" class="form-label fw-bold text-secondary">Type</label>
+                                <select name="assessment_type" id="assessment_type" class="form-control form-select"
+                                    required>
+                                    <option value="homework">Homework</option>
+                                    <option value="assignment">Assignment</option>
+                                    <option value="project">Project</option>
+                                    <option value="quiz">Quiz</option>
+                                </select>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label for="max_marks" class="form-label fw-bold text-secondary">Max Marks</label>
+                                <input type="number" name="max_marks" id="max_marks" class="form-control" required
+                                    min="1" placeholder="e.g. 100">
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label for="due_date" class="form-label fw-bold text-secondary">Due Date</label>
+                                <input type="date" name="due_date" id="due_date" class="form-control" required>
+                            </div>
+                        </div>
+                        <div class="mb-4">
+                            <label for="description" class="form-label fw-bold text-secondary">Description</label>
+                            <textarea name="description" id="description" class="form-control" rows="3"
+                                placeholder="Provide any instructions or details here..."></textarea>
+                        </div>
+                        <div class="text-end">
+                            <button type="submit" class="btn btn-modern btn-primary px-5">
+                                <i class="fas fa-plus me-2"></i> Create Assessment
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Existing Assessments Table -->
+        <div class="col-12 fade-in-up stagger-2">
+            <div class="glass-card mb-4">
+                <div class="card-header bg-transparent border-bottom px-4 py-3">
+                    <h5 class="mb-0 text-dark fw-bold">
+                        <i class="fas fa-list text-primary me-2"></i> Existing Assessments
+                    </h5>
+                </div>
+                <div class="card-body p-0">
+                    {% if assessments %}
+                    <div class="table-responsive">
+                        <table class="table table-modern mb-0">
+                            <thead class="bg-light">
+                                <tr>
+                                    <th class="ps-4">Title</th>
+                                    <th>Subject</th>
+                                    <th>Type</th>
+                                    <th>Max Marks</th>
+                                    <th>Due Date</th>
+                                    <th class="pe-4 text-end">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for assessment in assessments %}
+                                <tr>
+                                    <td class="ps-4 text-dark fw-bold align-middle">{{ assessment.title }}</td>
+                                    <td class="text-secondary align-middle">{{ assessment.subject.name }}</td>
+                                    <td class="text-secondary align-middle">
+                                        <span class="badge bg-light text-dark border"><i class="fas fa-tag me-1"></i> {{
+                                            assessment.get_assessment_type_display }}</span>
+                                    </td>
+                                    <td class="text-secondary align-middle fw-medium">{{ assessment.max_marks }}</td>
+                                    <td class="text-secondary align-middle">
+                                        <i class="far fa-calendar-alt text-primary me-1"></i> {{
+                                        assessment.due_date|date:"d M Y" }}
+                                    </td>
+                                    <td class="pe-4 align-middle text-end">
+                                        <a href="{% url 'faculty_edit_assessment' assessment.id %}"
+                                            class="btn btn-sm btn-modern btn-warning" title="Edit Assessment">
+                                            <i class="fas fa-edit"></i>
+                                        </a>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <div class="text-center py-5 text-muted">
+                        <i class="fas fa-folder-open fa-3x mb-3 opacity-50 text-secondary"></i>
+                        <p class="mb-0">No assessments created yet.</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
