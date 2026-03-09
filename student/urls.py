@@ -11,6 +11,8 @@ urlpatterns = [
     path('assessments/', views.student_assessments, name='student_assessments'),
     path('events/', views.student_events, name='student_events'),
     path('chat/', views.student_chat, name='student_chat'),
+    path('chat/create/', views.student_create_chat, name='student_create_chat'),
+    path('chat/send/', views.student_send_message, name='student_send_message'),
     path('quiz/<int:assessment_id>/', views.take_quiz, name='take_quiz'),
     path('assignment/<int:assessment_id>/', views.submit_assignment, name='submit_assignment'),
 ]

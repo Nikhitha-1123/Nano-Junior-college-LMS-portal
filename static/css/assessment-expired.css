@@ -1,0 +1,87 @@
+/* Enhanced Expired Assessment Styles */
+/* These styles show visual feedback when assessment time has ended */
+
+.assessment-action-btn.ended {
+    background: linear-gradient(135deg, rgba(100, 116, 139, 0.15) 0%, rgba(148, 163, 184, 0.15) 100%);
+    color: #64748B;
+    border: 2px solid rgba(100, 116, 139, 0.3);
+    position: relative;
+    overflow: hidden;
+    animation: ended-shine 3s infinite;
+}
+
+.assessment-action-btn.ended::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+}
+
+@keyframes ended-shine {
+    0% { left: -100%; }
+    50%, 100% { left: 100%; }
+}
+
+.assessment-status.expired {
+    background: linear-gradient(135deg, rgba(239, 68, 68, 0.15) 0%, rgba(248, 113, 113, 0.15) 100%);
+    color: #EF4444;
+    border: 1px solid rgba(239, 68, 68, 0.3);
+    animation: expired-pulse 2s infinite;
+}
+
+@keyframes expired-pulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.4); }
+    50% { box-shadow: 0 0 0 8px rgba(239, 68, 68, 0); }
+}
+
+.table-modern tbody tr.expired-row {
+    background: linear-gradient(135deg, rgba(239, 68, 68, 0.05) 0%, rgba(248, 113, 113, 0.05) 100%);
+    opacity: 0.85;
+}
+
+.expired-banner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem;
+    text-align: center;
+    background: linear-gradient(135deg, rgba(239, 68, 68, 0.08) 0%, rgba(248, 113, 113, 0.08) 100%);
+    border-radius: var(--border-radius-lg);
+    border: 2px dashed rgba(239, 68, 68, 0.4);
+    margin: 1rem 0;
+}
+
+.expired-banner .warning-icon {
+    width: 70px;
+    height: 70px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #EF4444 0%, #F87171 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 2rem;
+    margin-bottom: 1rem;
+    animation: pulse-warning 1.5s infinite;
+    box-shadow: 0 6px 20px rgba(239, 68, 68, 0.4);
+}
+
+@keyframes pulse-warning {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.1); }
+}
+
+.expired-banner h4 {
+    color: #EF4444;
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+}
+
+.expired-banner p {
+    color: #64748B;
+    margin: 0;
+}

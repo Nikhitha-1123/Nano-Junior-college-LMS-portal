@@ -2,6 +2,97 @@
 
 {% block title %}My Attendance - Student Portal{% endblock %}
 
+{% block extra_css %}
+<style>
+    .attendance-card {
+        border-radius: 15px;
+        padding: 20px;
+        margin-bottom: 20px;
+    }
+    .stat-card {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border-radius: 15px;
+        padding: 20px;
+        text-align: center;
+    }
+    .stat-card.green {
+        background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+    }
+    .stat-card.red {
+        background: linear-gradient(135deg, #eb3349 0%, #f45c43 100%);
+    }
+    .stat-card.orange {
+        background: linear-gradient(135deg, #f2994a 0%, #f2c94c 100%);
+    }
+    .stat-value {
+        font-size: 2.5rem;
+        font-weight: bold;
+    }
+    .stat-label {
+        font-size: 0.9rem;
+        opacity: 0.9;
+    }
+    .attendance-graph-container {
+        position: relative;
+        height: 300px;
+        width: 100%;
+    }
+    .alert-attendance {
+        border-radius: 10px;
+        padding: 15px 20px;
+        margin-bottom: 20px;
+    }
+    .alert-attendance.success {
+        background-color: #d4edda;
+        border: 1px solid #c3e6cb;
+        color: #155724;
+    }
+    .alert-attendance.warning {
+        background-color: #fff3cd;
+        border: 1px solid #ffeeba;
+        color: #856404;
+    }
+    .alert-attendance.danger {
+        background-color: #f8d7da;
+        border: 1px solid #f5c6cb;
+        color: #721c24;
+    }
+    .calendar-day {
+        width: 35px;
+        height: 35px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 50%;
+        margin: 2px;
+        font-size: 0.8rem;
+    }
+    .calendar-present {
+        background-color: #28a745;
+        color: white;
+    }
+    .calendar-absent {
+        background-color: #dc3545;
+        color: white;
+    }
+    .calendar-late {
+        background-color: #ffc107;
+        color: black;
+    }
+    .calendar-excused {
+        background-color: #17a2b8;
+        color: white;
+    }
+    .month-card {
+        background: white;
+        border-radius: 10px;
+        padding: 15px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    }
+</style>
+{% endblock %}
+
 {% block content %}
 <div class="container mt-4 slide-in">
     <div class="d-flex justify-content-between align-items-center mb-4">
@@ -13,56 +104,194 @@
         </a>
     </div>
 
-    <div class="glass-card fade-in-up">
+    <!-- 1. Summary Card -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="stat-card {% if status_class == 'success' %}green{% elif status_class == 'warning' %}orange{% else %}red{% endif %}">
+                <div class="stat-value">{{ overall_percentage }}%</div>
+                <div class="stat-label">Overall Attendance</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-card">
+                <div class="stat-value">{{ total_days }}</div>
+                <div class="stat-label">Total Days</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-card green">
+                <div class="stat-value">{{ present_days|add:late_days }}</div>
+                <div class="stat-label">Present Days</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-card red">
+                <div class="stat-value">{{ absent_days }}</div>
+                <div class="stat-label">Absent Days</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 4. Warning / Alert Section -->
+    <div class="alert-attendance {{ status_class }} mb-4">
+        <h5 class="mb-1">
+            {% if status == 'good' %}
+            <i class="fas fa-check-circle me-2"></i> Great! Your attendance is good
+            {% elif status == 'warning' %}
+            <i class="fas fa-exclamation-triangle me-2"></i> Warning: Attendance is low
+            {% else %}
+            <i class="fas fa-times-circle me-2"></i> Alert: Attendance is low
+            {% endif %}
+        </h5>
+        <p class="mb-0">{{ status_message }}</p>
+    </div>
+
+    <!-- 2. Attendance Graph -->
+    <div class="glass-card fade-in-up mb-4">
         <div class="card-header bg-transparent border-bottom px-4 py-3">
             <h5 class="mb-0 text-dark fw-bold">
-                <i class="fas fa-clipboard-check text-primary me-2"></i> Attendance Record
+                <i class="fas fa-chart-line text-primary me-2"></i> Attendance Trend (Last 30 Days)
+            </h5>
+        </div>
+        <div class="card-body">
+            {% if daily_attendance %}
+            <div class="attendance-graph-container">
+                <canvas id="attendanceChart"></canvas>
+            </div>
+            {% else %}
+            <div class="text-center py-5 text-muted">
+                <i class="fas fa-chart-bar fa-3x mb-3 opacity-50 text-secondary"></i>
+                <p>No attendance data available yet.</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- 3. Monthly Breakdown Section -->
+    {% if summaries %}
+    <div class="glass-card fade-in-up mb-4">
+        <div class="card-header bg-transparent border-bottom px-4 py-3">
+            <h5 class="mb-0 text-dark fw-bold">
+                <i class="fas fa-calendar-alt text-primary me-2"></i> Monthly Breakdown
             </h5>
         </div>
         <div class="card-body p-0">
-            {% if attendance_records %}
             <div class="table-responsive">
                 <table class="table table-modern mb-0">
                     <thead class="bg-light">
                         <tr>
-                            <th class="ps-4">Date</th>
-                            <th>Subject</th>
-                            <th>Status</th>
-                            <th class="pe-4">Remarks</th>
+                            <th class="ps-4">Month</th>
+                            <th>Working Days</th>
+                            <th>Present</th>
+                            <th>Absent</th>
+                            <th>Late</th>
+                            <th>Percentage</th>
+                            <th class="pe-4">Status</th>
                         </tr>
                     </thead>
                     <tbody>
-                        {% for record in attendance_records %}
+                        {% for summary in summaries %}
                         <tr>
-                            <td class="ps-4 text-dark fw-bold align-middle">{{ record.date|date:"d M Y" }}</td>
-                            <td class="text-secondary align-middle">{{ record.subject.name }}</td>
-                            <td class="align-middle">
-                                {% if record.status == 'present' %}
-                                <span class="badge badge-modern badge-success"><i class="fas fa-check-circle me-1"></i>
-                                    Present</span>
-                                {% elif record.status == 'absent' %}
-                                <span class="badge badge-modern badge-danger"><i class="fas fa-times-circle me-1"></i>
-                                    Absent</span>
-                                {% elif record.status == 'late' %}
-                                <span class="badge badge-modern badge-warning"><i class="fas fa-clock me-1"></i>
-                                    Late</span>
+                            <td class="ps-4 text-dark fw-bold align-middle">{{ summary.month }}/{{ summary.year }}</td>
+                            <td class="align-middle">{{ summary.total_days }}</td>
+                            <td class="align-middle text-success">{{ summary.present_days }}</td>
+                            <td class="align-middle text-danger">{{ summary.absent_days }}</td>
+                            <td class="align-middle text-warning">{{ summary.late_days|default:0 }}</td>
+                            <td class="align-middle"><strong>{{ summary.attendance_percentage }}%</strong></td>
+                            <td class="pe-4 align-middle">
+                                {% if summary.attendance_percentage >= 75 %}
+                                <span class="badge badge-modern badge-success"><i class="fas fa-check-circle me-1"></i> Good</span>
+                                {% elif summary.attendance_percentage >= 65 %}
+                                <span class="badge badge-modern badge-warning"><i class="fas fa-exclamation-triangle me-1"></i> Warning</span>
                                 {% else %}
-                                <span class="badge badge-modern badge-secondary">{{ record.status|title }}</span>
+                                <span class="badge badge-modern badge-danger"><i class="fas fa-times-circle me-1"></i> Low</span>
                                 {% endif %}
                             </td>
-                            <td class="pe-4 text-secondary align-middle">{{ record.remarks|default:"-" }}</td>
                         </tr>
                         {% endfor %}
                     </tbody>
                 </table>
             </div>
-            {% else %}
-            <div class="text-center py-5 text-muted">
-                <i class="fas fa-calendar-times fa-3x mb-3 opacity-50 text-secondary"></i>
-                <p class="mb-0">No attendance records available.</p>
-            </div>
-            {% endif %}
         </div>
     </div>
+    {% endif %}
+
 </div>
+
+<!-- Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    {% if daily_attendance %}
+    document.addEventListener('DOMContentLoaded', function() {
+        var ctx = document.getElementById('attendanceChart').getContext('2d');
+        
+        var dates = [];
+        var presentData = [];
+        var colors = [];
+        
+        {% for day in daily_attendance %}
+        dates.push('{{ day.date }}');
+        presentData.push({{ day.present }});
+        {% if day.present == 1 %}
+        colors.push('rgba(40, 167, 69, 0.8)');
+        {% else %}
+        colors.push('rgba(220, 53, 69, 0.8)');
+        {% endif %}
+        {% endfor %}
+        
+        var chart = new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: dates,
+                datasets: [{
+                    label: 'Attendance',
+                    data: presentData,
+                    backgroundColor: colors,
+                    borderColor: colors.map(c => c.replace('0.8', '1')),
+                    borderWidth: 1,
+                    borderRadius: 5
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        max: 1,
+                        ticks: {
+                            stepSize: 1,
+                            callback: function(value) {
+                                return value === 1 ? 'Present' : (value === 0 ? 'Absent' : value);
+                            }
+                        },
+                        title: {
+                            display: true,
+                            text: 'Attendance Status'
+                        }
+                    },
+                    x: {
+                        title: {
+                            display: true,
+                            text: 'Date'
+                        }
+                    }
+                },
+                plugins: {
+                    legend: {
+                        display: false
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                return context.parsed.y === 1 ? 'Present' : 'Absent';
+                            }
+                        }
+                    }
+                }
+            }
+        });
+    });
+    {% endif %}
+</script>
 {% endblock %}

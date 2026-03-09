@@ -1,0 +1,133 @@
+{% extends 'base.html' %}
+
+{% block title %}Manage Questions - Faculty Portal{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="text-primary fw-bold">
+            <i class="fas fa-question-circle me-2"></i> Manage Questions
+        </h2>
+        <a href="{% url 'faculty_assessments' %}" class="btn btn-modern btn-light">
+            <i class="fas fa-arrow-left me-2"></i> Back to Assessments
+        </a>
+    </div>
+
+    <div class="glass-card fade-in-up mb-4">
+        <div class="card-header bg-transparent border-bottom px-4 py-3">
+            <div class="d-flex justify-content-between align-items-center">
+                <h5 class="mb-0 text-dark fw-bold">
+                    <i class="fas fa-clipboard-list text-primary me-2"></i> {{ assessment.title }}
+                </h5>
+                <a href="{% url 'add_question' assessment.id %}" class="btn btn-modern btn-primary">
+                    <i class="fas fa-plus me-2"></i> Add Question
+                </a>
+            </div>
+        </div>
+        
+        <!-- Assessment Details -->
+        <div class="assessment-details">
+            <div class="assessment-detail-item">
+                <div class="label">Total Marks</div>
+                <div class="value">{{ assessment.total_marks }}</div>
+            </div>
+            <div class="assessment-detail-item">
+                <div class="label">Passing Marks</div>
+                <div class="value">{{ assessment.passing_marks }}</div>
+            </div>
+            <div class="assessment-detail-item">
+                <div class="label">Duration</div>
+                <div class="value">{{ assessment.duration_minutes }} min</div>
+            </div>
+            <div class="assessment-detail-item">
+                <div class="label">Type</div>
+                <div class="value">{{ assessment.get_assessment_type_display }}</div>
+            </div>
+        </div>
+        
+        <div class="card-body p-0">
+            {% if questions %}
+            <div class="table-responsive">
+                <table class="table table-modern mb-0">
+                    <thead class="bg-light">
+                        <tr>
+                            <th class="ps-4">#</th>
+                            <th>Question</th>
+                            <th>Type</th>
+                            <th>Marks</th>
+                            <th class="pe-4 text-end">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for question in questions %}
+                        <tr>
+                            <td class="ps-4 text-dark fw-bold align-middle">{{ question.order }}</td>
+                            <td class="text-secondary align-middle">
+                                <div class="question-card" style="padding: 0.75rem; margin: 0; box-shadow: none; border: 1px solid #e2e8f0;">
+                                    {{ question.question_text|truncatewords:20 }}
+                                </div>
+                            </td>
+                            <td class="text-secondary align-middle">
+                                <span class="question-type-badge {{ question.question_type }}">
+                                    {{ question.get_question_type_display }}
+                                </span>
+                            </td>
+                            <td class="text-secondary align-middle">
+                                <span class="question-marks">{{ question.marks }}</span>
+                            </td>
+                            <td class="pe-4 align-middle text-end">
+                                <a href="{% url 'edit_question' question.id %}" class="btn btn-sm btn-modern btn-warning" title="Edit">
+                                    <i class="fas fa-edit"></i>
+                                </a>
+                                <a href="{% url 'delete_question' question.id %}" class="btn btn-sm btn-modern btn-danger" title="Delete">
+                                    <i class="fas fa-trash"></i>
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="text-center py-5 text-muted">
+                <i class="fas fa-folder-open fa-3x mb-3 opacity-50 text-secondary"></i>
+                <p class="mb-0">No questions added yet.</p>
+                <a href="{% url 'add_question' assessment.id %}" class="btn btn-modern btn-primary mt-3">
+                    <i class="fas fa-plus me-2"></i> Add First Question
+                </a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    {% if questions %}
+    <div class="glass-card fade-in-up">
+        <div class="card-header bg-transparent border-bottom px-4 py-3">
+            <h5 class="mb-0 text-dark fw-bold">
+                <i class="fas fa-chart-bar text-primary me-2"></i> Assessment Summary
+            </h5>
+        </div>
+        <div class="card-body">
+            <div class="assessment-details">
+                <div class="assessment-detail-item">
+                    <div class="label">Total Questions</div>
+                    <div class="value">{{ questions.count }}</div>
+                </div>
+                <div class="assessment-detail-item">
+                    <div class="label">Total Marks</div>
+                    <div class="value">{{ assessment.total_marks }}</div>
+                </div>
+                <div class="assessment-detail-item">
+                    <div class="label">Passing Marks</div>
+                    <div class="value">{{ assessment.passing_marks }}</div>
+                </div>
+                <div class="assessment-detail-item">
+                    <div class="label">Duration</div>
+                    <div class="value">{{ assessment.duration_minutes }} min</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

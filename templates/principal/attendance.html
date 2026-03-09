@@ -1,25 +1,73 @@
 {% extends 'base.html' %}
 
-{% block title %}Attendance - Principal Portal{% endblock %}
+{% block title %}Attendance Dashboard - Principal Portal{% endblock %}
 
 {% block extra_css %}
 <style>
     body {
-        background: linear-gradient(135deg, #dc3545 0%, #6610f2 100%);
+        background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
         min-height: 100vh;
         padding: 20px 0;
     }
     
     .container {
         background: white;
-        border-radius: 25px;
+        border-radius: 20px;
         padding: 30px;
         box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
     }
     
-    h2 {
-        color: #dc3545;
+    h2, h3, h4 {
+        color: #1e3c72;
         font-weight: 700;
+    }
+    
+    .metric-card {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border-radius: 15px;
+        padding: 20px;
+        text-align: center;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        transition: transform 0.3s;
+    }
+    
+    .metric-card:hover {
+        transform: translateY(-5px);
+    }
+    
+    .metric-card.primary {
+        background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+    }
+    
+    .metric-card.warning {
+        background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+    }
+    
+    .metric-card.danger {
+        background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+    }
+    
+    .metric-card.info {
+        background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+    }
+    
+    .metric-value {
+        font-size: 2.5rem;
+        font-weight: 700;
+    }
+    
+    .metric-label {
+        font-size: 0.9rem;
+        opacity: 0.9;
+    }
+    
+    .section-header {
+        background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+        color: white;
+        padding: 15px 20px;
+        border-radius: 10px;
+        margin: 20px 0 15px 0;
     }
     
     .table {
@@ -27,14 +75,14 @@
     }
     
     .table thead th {
-        background: linear-gradient(135deg, #dc3545 0%, #6610f2 100%);
+        background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
         color: white;
         border: none;
-        padding: 15px;
+        padding: 12px;
     }
     
     .table tbody td {
-        padding: 15px;
+        padding: 12px;
         vertical-align: middle;
     }
     
@@ -42,86 +90,570 @@
         background: #f8f9fa;
     }
     
-    .date-nav {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        gap: 15px;
-        margin-bottom: 20px;
-    }
-    
-    .date-nav a {
-        padding: 10px 15px;
-        background: linear-gradient(135deg, #dc3545 0%, #6610f2 100%);
+    .badge-low {
+        background: #dc3545;
         color: white;
-        border-radius: 10px;
-        text-decoration: none;
+        padding: 5px 10px;
+        border-radius: 20px;
+        font-size: 0.8rem;
     }
     
-    .date-nav .current-date {
+    .badge-medium {
+        background: #ffc107;
+        color: #000;
+        padding: 5px 10px;
+        border-radius: 20px;
+        font-size: 0.8rem;
+    }
+    
+    .badge-good {
+        background: #28a745;
+        color: white;
+        padding: 5px 10px;
+        border-radius: 20px;
+        font-size: 0.8rem;
+    }
+    
+    .alert-box {
+        padding: 15px 20px;
+        border-radius: 10px;
+        margin: 15px 0;
+    }
+    
+    .alert-danger {
+        background: linear-gradient(135deg, #ff6b6b 0%, #ee5a5a 100%);
+        color: white;
+    }
+    
+    .alert-success {
+        background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+        color: white;
+    }
+    
+    .chart-container {
+        height: 300px;
+        margin: 20px 0;
+    }
+    
+    .branch-card {
+        border: 2px solid #e0e0e0;
+        border-radius: 15px;
+        padding: 20px;
+        text-align: center;
+        transition: all 0.3s;
+        cursor: pointer;
+    }
+    
+    .branch-card:hover {
+        border-color: #1e3c72;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+    }
+    
+    .branch-card.lowest {
+        border-color: #dc3545;
+        background: #fff5f5;
+    }
+    
+    .progress {
+        height: 25px;
+        border-radius: 15px;
+        background: #e0e0e0;
+    }
+    
+    .progress-bar {
+        border-radius: 15px;
+    }
+    
+    .filter-dropdown {
+        display: inline-block;
+        margin: 10px 5px;
+    }
+    
+    .export-buttons {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+    
+    .comparison-badge {
         font-size: 1.2rem;
+        font-weight: bold;
+    }
+    
+    .comparison-badge.positive {
+        color: #28a745;
+    }
+    
+    .comparison-badge.negative {
+        color: #dc3545;
+    }
+    
+    .nav-tabs {
+        border-bottom: 2px solid #dee2e6;
+    }
+    
+    .nav-tabs .nav-link {
+        border: none;
+        color: #495057;
         font-weight: 600;
+        padding: 15px 20px;
+    }
+    
+    .nav-tabs .nav-link.active {
+        border: none;
+        border-bottom: 3px solid #1e3c72;
+        color: #1e3c72;
+        background: transparent;
+    }
+    
+    .tab-content {
+        padding: 20px 0;
+    }
+    
+    @media (max-width: 768px) {
+        .metric-value {
+            font-size: 1.8rem;
+        }
+        
+        .export-buttons {
+            flex-direction: column;
+        }
     }
 </style>
 {% endblock %}
 
 {% block content %}
 <div class="container mt-4">
-    <h2><i class="fas fa-calendar-check"></i> Attendance Overview</h2>
+    <h2><i class="fas fa-chart-line"></i> Principal Attendance Dashboard</h2>
+    <p class="text-muted">Comprehensive attendance analytics and monitoring</p>
     
-    <!-- Date Navigation -->
-    <div class="date-nav">
-        <a href="?date={{ prev_date }}"><i class="fas fa-chevron-left"></i></a>
-        <span class="current-date">{{ selected_date|date:"d M Y" }}</span>
-        <a href="?date={{ next_date }}"><i class="fas fa-chevron-right"></i></a>
+    <!-- Alert Box for Critical Issues -->
+    {% if red_alert %}
+    <div class="alert-box alert-danger">
+        <i class="fas fa-exclamation-triangle"></i> 
+        <strong>ALERT:</strong> More than {{ absent_pct_today|floatformat:0 }}% students absent today! 
+        Immediate attention required.
+    </div>
+    {% endif %}
+    
+    <!-- Month Comparison Alert -->
+    {% if month_comparison < 0 %}
+    <div class="alert-box alert-danger">
+        <i class="fas fa-arrow-down"></i> 
+        Attendance declined by {{ month_comparison|floatformat:1 }}% compared to last month.
+    </div>
+    {% elif month_comparison > 0 %}
+    <div class="alert-box alert-success">
+        <i class="fas fa-arrow-up"></i> 
+        Attendance improved by {{ month_comparison|floatformat:1 }}% compared to last month.
+    </div>
+    {% endif %}
+    
+    <!-- 1. Overall Attendance Summary -->
+    <div class="section-header">
+        <h4 class="mb-0"><i class="fas fa-tachometer-alt"></i> Overall Attendance Summary</h4>
     </div>
     
-    <!-- Attendance Table -->
-    <div class="card">
-        <div class="card-body">
-            {% if class_attendances %}
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="metric-card primary">
+                <div class="metric-value">{{ overall_attendance }}%</div>
+                <div class="metric-label">Overall College Attendance</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="metric-card info">
+                <div class="metric-value">{{ total_students }}</div>
+                <div class="metric-label">Total Students</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="metric-card danger">
+                <div class="metric-value">{{ below_75_count }}</div>
+                <div class="metric-label">Below 75% Students</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="metric-card warning">
+                <div class="metric-value">{{ today_absent }}</div>
+                <div class="metric-label">Today Absent Count</div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Navigation Tabs for Different Sections -->
+    <ul class="nav nav-tabs" id="attendanceTabs" role="tablist">
+        <li class="nav-item">
+            <a class="nav-link active" id="branch-tab" data-bs-toggle="tab" href="#branch" role="tab">
+                <i class="fas fa-sitemap"></i> Branch Comparison
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link" id="section-tab" data-bs-toggle="tab" href="#section" role="tab">
+                <i class="fas fa-users"></i> Section Drill Down
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link" id="low-tab" data-bs-toggle="tab" href="#low" role="tab">
+                <i class="fas fa-user-slash"></i> Low Attendance
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link" id="trend-tab" data-bs-toggle="tab" href="#trend" role="tab">
+                <i class="fas fa-chart-line"></i> Monthly Trend
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link" id="today-tab" data-bs-toggle="tab" href="#today" role="tab">
+                <i class="fas fa-calendar-day"></i> Today's Snapshot
+            </a>
+        </li>
+    </ul>
+    
+    <div class="tab-content" id="attendanceTabsContent">
+        
+        <!-- 2. Branch-wise Attendance Comparison -->
+        <div class="tab-pane fade show active" id="branch" role="tabpanel">
+            <div class="section-header" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                <h4 class="mb-0"><i class="fas fa-sitemap"></i> Branch-wise Attendance Comparison</h4>
+            </div>
+            
+            {% if branch_data %}
+            <div class="row">
+                {% for branch in branch_data %}
+                <div class="col-md-4 mb-3">
+                    <div class="branch-card {% if lowest_branch and branch.code == lowest_branch.code %}lowest{% endif %}">
+                        <h5>{{ branch.name }}</h5>
+                        <div class="metric-value" style="font-size: 2rem;">{{ branch.avg_attendance }}%</div>
+                        <p class="text-muted mb-1">{{ branch.students }} Students</p>
+                        <p class="mb-0">
+                            <span class="badge badge-low">{{ branch.below_75 }} Below 75%</span>
+                        </p>
+                        {% if lowest_branch and branch.code == lowest_branch.code %}
+                        <div class="mt-2 text-danger">
+                            <i class="fas fa-exclamation-circle"></i> Lowest Attendance
+                        </div>
+                        {% endif %}
+                        <div class="progress mt-3">
+                            <div class="progress-bar {% if branch.avg_attendance >= 75 %}bg-success{% elif branch.avg_attendance >= 65 %}bg-warning{% else %}bg-danger{% endif %}" 
+                                 role="progressbar" 
+                                 style="width: {{ branch.avg_attendance }}%">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <p class="text-muted text-center">No branch data available.</p>
+            {% endif %}
+        </div>
+        
+        <!-- 3. Section-wise Drill Down -->
+        <div class="tab-pane fade" id="section" role="tabpanel">
+            <div class="section-header" style="background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);">
+                <h4 class="mb-0"><i class="fas fa-users"></i> Section-wise Attendance</h4>
+            </div>
+            
+            {% if section_data %}
             <div class="table-responsive">
                 <table class="table table-hover">
                     <thead>
                         <tr>
-                            <th>Student</th>
-                            <th>Student ID</th>
                             <th>Grade</th>
+                            <th>Section</th>
+                            <th>Students</th>
+                            <th>Avg Attendance</th>
+                            <th>Below 75%</th>
                             <th>Status</th>
-                            <th>Remarks</th>
                         </tr>
                     </thead>
                     <tbody>
-                        {% for attendance in class_attendances %}
+                        {% for section in section_data %}
                         <tr>
-                            <td><strong>{{ attendance.student.user.get_full_name }}</strong></td>
-                            <td>{{ attendance.student.student_id }}</td>
-                            <td>{{ attendance.student.grade|default:"N/A" }}</td>
+                            <td><strong>{{ section.grade }}</strong></td>
+                            <td>{{ section.section }}</td>
+                            <td>{{ section.students }}</td>
                             <td>
-                                {% if attendance.status == 'present' %}
-                                    <span class="badge bg-success">Present</span>
-                                {% elif attendance.status == 'absent' %}
-                                    <span class="badge bg-danger">Absent</span>
-                                {% elif attendance.status == 'late' %}
-                                    <span class="badge bg-warning">Late</span>
+                                <div class="d-flex align-items-center">
+                                    <div class="progress flex-grow-1 me-2" style="height: 15px;">
+                                        <div class="progress-bar {% if section.avg_attendance >= 75 %}bg-success{% elif section.avg_attendance >= 65 %}bg-warning{% else %}bg-danger{% endif %}" 
+                                             role="progressbar" 
+                                             style="width: {{ section.avg_attendance }}%">
+                                        </div>
+                                    </div>
+                                    <span>{{ section.avg_attendance }}%</span>
+                                </div>
+                            </td>
+                            <td>
+                                {% if section.below_75 > 0 %}
+                                <span class="badge badge-low">{{ section.below_75 }}</span>
                                 {% else %}
-                                    <span class="badge bg-secondary">{{ attendance.status }}</span>
+                                <span class="badge badge-good">0</span>
                                 {% endif %}
                             </td>
-                            <td>{{ attendance.remarks|default:"-" }}</td>
+                            <td>
+                                {% if section.avg_attendance >= 75 %}
+                                <span class="badge badge-good">Good</span>
+                                {% elif section.avg_attendance >= 65 %}
+                                <span class="badge badge-medium">Average</span>
+                                {% else %}
+                                <span class="badge badge-low">Low</span>
+                                {% endif %}
+                            </td>
                         </tr>
                         {% endfor %}
                     </tbody>
                 </table>
             </div>
             {% else %}
-            <p class="text-muted text-center">No attendance records for this date.</p>
+            <p class="text-muted text-center">No section data available.</p>
+            {% endif %}
+        </div>
+        
+        <!-- 4. Low Attendance Students List -->
+        <div class="tab-pane fade" id="low" role="tabpanel">
+            <div class="section-header" style="background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);">
+                <h4 class="mb-0"><i class="fas fa-user-slash"></i> Low Attendance Students</h4>
+            </div>
+            
+            <!-- Filter -->
+            <div class="filter-dropdown">
+                <label><strong>Filter by threshold:</strong></label>
+                <div class="btn-group" role="group">
+                    <a href="?threshold=75" class="btn btn-sm {% if filter_threshold == 75 %}btn-primary{% else %}btn-outline-primary{% endif %}">Below 75%</a>
+                    <a href="?threshold=65" class="btn btn-sm {% if filter_threshold == 65 %}btn-warning{% else %}btn-outline-warning{% endif %}">Below 65%</a>
+                    <a href="?threshold=50" class="btn btn-sm {% if filter_threshold == 50 %}btn-danger{% else %}btn-outline-danger{% endif %}">Below 50%</a>
+                </div>
+            </div>
+            
+            {% if low_attendance_students %}
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>Student Name</th>
+                            <th>Roll No</th>
+                            <th>Branch</th>
+                            <th>Attendance %</th>
+                            <th>Parent Contact</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for student in low_attendance_students %}
+                        <tr>
+                            <td><strong>{{ student.name }}</strong></td>
+                            <td>{{ student.roll_no }}</td>
+                            <td>{{ student.branch }}</td>
+                            <td>
+                                <div class="d-flex align-items-center">
+                                    <div class="progress flex-grow-1 me-2" style="height: 15px;">
+                                        <div class="progress-bar {% if student.attendance_pct >= 70 %}bg-warning{% else %}bg-danger{% endif %}" 
+                                             role="progressbar" 
+                                             style="width: {{ student.attendance_pct }}%">
+                                        </div>
+                                    </div>
+                                    <span>{{ student.attendance_pct }}%</span>
+                                </div>
+                            </td>
+                            <td>{{ student.parent_phone }}</td>
+                            <td>
+                                {% if student.attendance_pct >= 65 %}
+                                <span class="badge badge-medium">At Risk</span>
+                                {% else %}
+                                <span class="badge badge-low">Critical</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <p class="text-muted text-center">No students below {{ filter_threshold }}% attendance.</p>
+            {% endif %}
+        </div>
+        
+        <!-- 5. Monthly Attendance Trend -->
+        <div class="tab-pane fade" id="trend" role="tabpanel">
+            <div class="section-header" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);">
+                <h4 class="mb-0"><i class="fas fa-chart-line"></i> Monthly Attendance Trend</h4>
+            </div>
+            
+            <div class="row">
+                <div class="col-md-8">
+                    <div class="chart-container">
+                        <canvas id="trendChart"></canvas>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card">
+                        <div class="card-body">
+                            <h5>Summary</h5>
+                            <p><strong>Current Month:</strong> {{ curr_month_pct }}%</p>
+                            <p><strong>Last Month:</strong> {{ last_month_pct }}%</p>
+                            <p>
+                                <strong>Change:</strong> 
+                                <span class="comparison-badge {% if month_comparison >= 0 %}positive{% else %}negative{% endif %}">
+                                    {% if month_comparison >= 0 %}+{% endif %}{{ month_comparison|floatformat:1 }}%
+                                </span>
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Hidden data for chart -->
+            <div id="trendData" style="display: none;">
+                {{ monthly_trend|json_script:"trendData" }}
+            </div>
+        </div>
+        
+        <!-- 6. Today's Attendance Snapshot -->
+        <div class="tab-pane fade" id="today" role="tabpanel">
+            <div class="section-header" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);">
+                <h4 class="mb-0"><i class="fas fa-calendar-day"></i> Today's Attendance Snapshot</h4>
+            </div>
+            
+            <div class="row mb-4">
+                <div class="col-md-4">
+                    <div class="metric-card primary">
+                        <div class="metric-value">{{ today_present }}</div>
+                        <div class="metric-label">Present Today</div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="metric-card danger">
+                        <div class="metric-value">{{ today_absent }}</div>
+                        <div class="metric-label">Absent Today</div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="metric-card info">
+                        <div class="metric-value">{{ today_percentage }}%</div>
+                        <div class="metric-label">Today's Attendance</div>
+                    </div>
+                </div>
+            </div>
+            
+            {% if absent_students_list %}
+            <h5>Absent Students Today</h5>
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>Student Name</th>
+                            <th>Student ID</th>
+                            <th>Grade</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for student in absent_students_list %}
+                        <tr>
+                            <td><strong>{{ student.name }}</strong></td>
+                            <td>{{ student.student_id|default:"N/A" }}</td>
+                            <td>{{ student.grade|default:"N/A" }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
             {% endif %}
         </div>
     </div>
     
+    <!-- 7. Reports & Export Section -->
+    <div class="section-header" style="background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);">
+        <h4 class="mb-0"><i class="fas fa-file-export"></i> Reports & Export</h4>
+    </div>
+    
+    <div class="export-buttons mb-4">
+        <a href="{% url 'principal_attendance_export' %}?type=summary" class="btn btn-primary">
+            <i class="fas fa-file-csv"></i> Export Summary Report
+        </a>
+        <a href="{% url 'principal_attendance_export' %}?type=below_75" class="btn btn-danger">
+            <i class="fas fa-user-slash"></i> Export Below 75% List
+        </a>
+        <a href="{% url 'principal_attendance_export' %}?type=branch" class="btn btn-success">
+            <i class="fas fa-sitemap"></i> Export Branch-wise Report
+        </a>
+        <a href="{% url 'principal_attendance_export' %}?type=today" class="btn btn-info">
+            <i class="fas fa-calendar-day"></i> Export Today's Report
+        </a>
+    </div>
+    
     <div class="mt-3">
-        <a href="{% url 'principal_dashboard' %}" class="btn btn-secondary"><i class="fas fa-arrow-left"></i> Back to Dashboard</a>
+        <a href="{% url 'principal_dashboard' %}" class="btn btn-secondary">
+            <i class="fas fa-arrow-left"></i> Back to Dashboard
+        </a>
     </div>
 </div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Get trend data from server-side template
+        const trendDataElement = document.getElementById('trendData');
+        if (trendDataElement) {
+            try {
+                const trendData = JSON.parse(trendDataElement.textContent);
+                const labels = trendData.map(d => d.month + ' ' + d.year);
+                const percentages = trendData.map(d => d.percentage);
+                
+                const ctx = document.getElementById('trendChart');
+                if (ctx) {
+                    new Chart(ctx, {
+                        type: 'line',
+                        data: {
+                            labels: labels,
+                            datasets: [{
+                                label: 'Attendance %',
+                                data: percentages,
+                                borderColor: '#1e3c72',
+                                backgroundColor: 'rgba(30, 60, 114, 0.1)',
+                                fill: true,
+                                tension: 0.4,
+                                pointBackgroundColor: '#1e3c72',
+                                pointRadius: 6,
+                                pointHoverRadius: 8
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            plugins: {
+                                legend: {
+                                    display: true,
+                                    position: 'top'
+                                }
+                            },
+                            scales: {
+                                y: {
+                                    beginAtZero: false,
+                                    min: 50,
+                                    max: 100,
+                                    title: {
+                                        display: true,
+                                        text: 'Attendance %'
+                                    }
+                                },
+                                x: {
+                                    title: {
+                                        display: true,
+                                        text: 'Month'
+                                    }
+                                }
+                            }
+                        }
+                    });
+                }
+            } catch (e) {
+                console.log('Could not parse trend data:', e);
+            }
+        }
+    });
+</script>
 {% endblock %}

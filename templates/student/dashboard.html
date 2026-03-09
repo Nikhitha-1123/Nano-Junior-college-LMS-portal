@@ -145,9 +145,6 @@
             <a href="{% url 'student_attendance' %}">
                 <i class="fas fa-calendar-check text-center" style="width: 25px;"></i> Attendance
             </a>
-            <a href="{% url 'student_classes' %}">
-                <i class="fas fa-clock text-center" style="width: 25px;"></i> Class Schedule
-            </a>
             <a href="{% url 'student_exams' %}">
                 <i class="fas fa-file-alt text-center" style="width: 25px;"></i> Exams
             </a>
@@ -197,11 +194,23 @@
             <!-- Stats Cards -->
             <div class="row mb-5 fade-in-up stagger-1">
                 <div class="col-md-4 mb-4 mb-md-0">
-                    <div class="stat-panel stat-primary h-100">
+                    <div class="stat-panel h-100 {% if attendance_percentage >= 75 %}stat-success{% else %}stat-danger{% endif %}">
                         <div class="stat-icon"><i class="fas fa-calendar-check"></i></div>
                         <div class="stat-content">
-                            <div class="stat-value">{{ attendance_summary.percentage|default:0 }}%</div>
-                            <div class="stat-label">Attendance This Month</div>
+                            <div class="stat-value">
+                                {{ attendance_percentage|default:0 }}%
+                                {% if attendance_percentage >= 75 %}
+                                <i class="fas fa-check-circle text-success ms-1" title="Good Attendance"></i>
+                                {% else %}
+                                <i class="fas fa-exclamation-triangle text-warning ms-1" title="Low Attendance"></i>
+                                {% endif %}
+                            </div>
+                            <div class="stat-label">
+                                Overall Attendance
+                                <span class="badge bg-{% if attendance_percentage >= 75 %}success{% else %}danger{% endif %} ms-1">
+                                    {% if attendance_percentage >= 75 %}🟢 Good{% else %}🔴 Low{% endif %}
+                                </span>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -216,7 +225,7 @@
                 </div>
                 <div class="col-md-4">
                     <div class="stat-panel stat-success h-100">
-                        <div class="stat-icon"><i class="fas fa-calendar-star"></i></div>
+                        <div class="stat-icon"><i class="fas fa-calendar-star"></div>
                         <div class="stat-content">
                             <div class="stat-value">{{ events.count }}</div>
                             <div class="stat-label">Upcoming Events</div>
@@ -228,37 +237,6 @@
             <div class="row fade-in-up stagger-2">
                 <!-- Left Column -->
                 <div class="col-lg-7 mb-4">
-                    <!-- Today's Schedule -->
-                    <div class="glass-card mb-4">
-                        <div class="card-header border-bottom-0 pb-0">
-                            <h5 class="text-dark fw-bold mb-0">
-                                <i class="fas fa-clock text-primary me-2"></i> Today's Schedule
-                            </h5>
-                        </div>
-                        <div class="card-body">
-                            {% if schedules %}
-                            {% for schedule in schedules %}
-                            <div class="schedule-item">
-                                <div class="schedule-time">
-                                    {{ schedule.start_time }} - {{ schedule.end_time }}
-                                </div>
-                                <div class="ps-3 flex-grow-1">
-                                    <div class="fw-bold text-dark">{{ schedule.subject.name }}</div>
-                                    <div class="text-secondary small"><i
-                                            class="fas fa-map-marker-alt me-1 text-primary"></i> {{ schedule.room }}
-                                    </div>
-                                </div>
-                            </div>
-                            {% endfor %}
-                            {% else %}
-                            <div class="empty-state">
-                                <i class="fas fa-calendar-times"></i>
-                                <p class="mb-0">No classes scheduled for today.</p>
-                            </div>
-                            {% endif %}
-                        </div>
-                    </div>
-
                     <!-- Upcoming Events -->
                     <div class="glass-card">
                         <div class="card-header border-bottom-0 pb-0">

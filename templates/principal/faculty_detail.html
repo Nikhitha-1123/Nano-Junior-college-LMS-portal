@@ -8,9 +8,37 @@
         <h2 class="text-primary fw-bold">
             <i class="fas fa-chalkboard-teacher me-2"></i> Faculty Details
         </h2>
-        <a href="{% url 'principal_all_faculty' %}" class="btn btn-modern btn-light">
-            <i class="fas fa-arrow-left me-2"></i> Back to Faculty
-        </a>
+        <div class="d-flex gap-2">
+            <a href="{% url 'edit_faculty' faculty.id %}" class="btn btn-warning">
+                <i class="fas fa-edit me-2"></i> Edit
+            </a>
+            <button type="button" class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#deleteFacultyModal">
+                <i class="fas fa-trash me-2"></i> Delete
+            </button>
+            <a href="{% url 'principal_all_faculty' %}" class="btn btn-modern btn-light">
+                <i class="fas fa-arrow-left me-2"></i> Back to Faculty
+            </a>
+        </div>
+    </div>
+
+    <!-- Delete Confirmation Modal -->
+    <div class="modal fade" id="deleteFacultyModal" tabindex="-1" aria-labelledby="deleteFacultyModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="deleteFacultyModalLabel">Confirm Delete</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <p>Are you sure you want to delete the faculty member <strong>{{ faculty.user.get_full_name }}</strong>?</p>
+                    <p class="text-danger">This action cannot be undone.</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <a href="{% url 'delete_faculty' faculty.id %}" class="btn btn-danger">Delete</a>
+                </div>
+            </div>
+        </div>
     </div>
 
     <div class="glass-card fade-in-up">
@@ -28,7 +56,7 @@
                 </div>
                 <div class="col-md-6">
                     <p><strong>Qualification:</strong> {{ faculty.qualification|default:"N/A" }}</p>
-                    <p><strong>Phone:</strong> {{ faculty.phone|default:"N/A" }}</p>
+                    <p><strong>Phone:</strong> {{ faculty.user.phone|default:"N/A" }}</p>
                     <p><strong>Join Date:</strong> {{ faculty.join_date|date:"d M Y"|default:"N/A" }}</p>
                 </div>
             </div>

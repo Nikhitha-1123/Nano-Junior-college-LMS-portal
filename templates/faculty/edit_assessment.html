@@ -1,0 +1,122 @@
+  {% extends 'base.html' %}
+
+{% block title %}Edit Assessment - Faculty Portal{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="text-primary fw-bold">
+            <i class="fas fa-edit me-2"></i> Edit Assessment
+        </h2>
+        <a href="{% url 'faculty_assessments' %}" class="btn btn-modern btn-light">
+            <i class="fas fa-arrow-left me-2"></i> Back to Assessments
+        </a>
+    </div>
+
+    <div class="glass-card fade-in-up">
+        <div class="card-header bg-transparent border-bottom px-4 py-3">
+            <h5 class="mb-0 text-dark fw-bold">
+                <i class="fas fa-clipboard-list text-primary me-2"></i> Assessment Details
+            </h5>
+        </div>
+        <div class="card-body">
+            <form method="POST" action="{% url 'edit_assessment' assessment.id %}">
+                {% csrf_token %}
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label for="title" class="form-label">Assessment Title</label>
+                        <input type="text" name="title" id="title" class="form-control" value="{{ assessment.title }}" required>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label for="class_section" class="form-label">Class</label>
+                        <select name="class_section" id="class_section" class="form-select" required>
+                            <option value="">Select Class</option>
+                            {% for class in class_sections %}
+                            <option value="{{ class.id }}" {% if class.id == assessment.class_section.id %}selected{% endif %}>
+                                {{ class }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label for="subject" class="form-label">Subject</label>
+                        <select name="subject" id="subject" class="form-select" required>
+                            <option value="">Select Subject</option>
+                            {% for subject in subjects %}
+                            <option value="{{ subject.id }}" {% if subject.id == assessment.subject.id %}selected{% endif %}>
+                                {{ subject.name }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label for="assessment_type" class="form-label">Assessment Type</label>
+                        <select name="assessment_type" id="assessment_type" class="form-select" required>
+                            <option value="quiz" {% if assessment.assessment_type == 'quiz' %}selected{% endif %}>Quiz</option>
+                            <option value="test" {% if assessment.assessment_type == 'test' %}selected{% endif %}>Test</option>
+                            <option value="midterm" {% if assessment.assessment_type == 'midterm' %}selected{% endif %}>Midterm</option>
+                            <option value="final" {% if assessment.assessment_type == 'final' %}selected{% endif %}>Final Exam</option>
+                            <option value="assignment" {% if assessment.assessment_type == 'assignment' %}selected{% endif %}>Assignment</option>
+                            <option value="project" {% if assessment.assessment_type == 'project' %}selected{% endif %}>Project</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-3 mb-3">
+                        <label for="total_marks" class="form-label">Total Marks</label>
+                        <input type="number" name="total_marks" id="total_marks" class="form-control" value="{{ assessment.total_marks }}" required>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <label for="passing_marks" class="form-label">Passing Marks</label>
+                        <input type="number" name="passing_marks" id="passing_marks" class="form-control" value="{{ assessment.passing_marks }}" required>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <label for="weightage" class="form-label">Weightage (%)</label>
+                        <input type="number" name="weightage" id="weightage" class="form-control" value="{{ assessment.weightage }}" step="0.01">
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <label for="duration_minutes" class="form-label">Duration (minutes)</label>
+                        <input type="number" name="duration_minutes" id="duration_minutes" class="form-control" value="{{ assessment.duration_minutes }}">
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label for="start_date" class="form-label">Start Date & Time</label>
+                        <input type="datetime-local" name="start_date" id="start_date" class="form-control" 
+                               value="{{ assessment.start_date|date:'Y-m-d\TH:i' }}" required>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label for="end_date" class="form-label">End Date & Time</label>
+                        <input type="datetime-local" name="end_date" id="end_date" class="form-control" 
+                               value="{{ assessment.end_date|date:'Y-m-d\TH:i' }}" required>
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <label for="description" class="form-label">Description</label>
+                    <textarea name="description" id="description" class="form-control" rows="3">{{ assessment.description }}</textarea>
+                </div>
+                <div class="mb-3">
+                    <label for="instructions" class="form-label">Instructions</label>
+                    <textarea name="instructions" id="instructions" class="form-control" rows="3">{{ assessment.instructions }}</textarea>
+                </div>
+                <div class="form-check mb-3">
+                    <input type="checkbox" class="form-check-input" id="is_active" name="is_active" {% if assessment.is_active %}checked{% endif %}>
+                    <label class="form-check-label" for="is_active">
+                        Active (Students can access)
+                    </label>
+                </div>
+                <div class="d-flex justify-content-between">
+                    <a href="{% url 'delete_assessment' assessment.id %}" class="btn btn-modern btn-danger">
+                        <i class="fas fa-trash me-2"></i> Delete
+                    </a>
+                    <button type="submit" class="btn btn-modern btn-primary">
+                        <i class="fas fa-save me-2"></i> Update Assessment
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

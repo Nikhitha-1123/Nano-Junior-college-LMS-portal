@@ -1,0 +1,111 @@
+{% extends 'base.html' %}
+
+{% block title %}Grade Student - Faculty Portal{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="text-primary fw-bold mb-1">
+                <i class="fas fa-graduation-cap me-2"></i> Grade Student
+            </h2>
+            <p class="text-muted mb-0">
+                {{ assessment.title }} | {{ assessment.subject.name }}
+            </p>
+        </div>
+        <a href="{% url 'assessment_students' assessment.id %}" class="btn btn-modern btn-light">
+            <i class="fas fa-arrow-left me-2"></i> Back to Students
+        </a>
+    </div>
+
+    <div class="row">
+        <div class="col-md-4">
+            <div class="glass-card mb-4">
+                <div class="card-header bg-transparent border-bottom px-4 py-3">
+                    <h5 class="mb-0 text-dark fw-bold">Student Details</h5>
+                </div>
+                <div class="card-body px-4 py-3">
+                    <p class="mb-2"><strong>Name:</strong> {{ student.user.get_full_name|default:student.user.username }}</p>
+                    <p class="mb-2"><strong>Student ID:</strong> {{ student.student_id|default:"N/A" }}</p>
+                    <p class="mb-2"><strong>Grade:</strong> {{ student.grade }}</p>
+                    <p class="mb-0"><strong>Section:</strong> {{ student.section }}</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-8">
+            <div class="glass-card fade-in-up">
+                <div class="card-header bg-transparent border-bottom px-4 py-3">
+                    <h5 class="mb-0 text-dark fw-bold">
+                        <i class="fas fa-clipboard-check text-primary me-2"></i> Assessment Details
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row mb-4">
+                        <div class="col-md-4">
+                            <div class="text-center p-3 bg-light rounded">
+                                <h5 class="mb-0 text-primary">{{ assessment.total_marks }}</h5>
+                                <small class="text-muted">Total Marks</small>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="text-center p-3 bg-light rounded">
+                                <h5 class="mb-0 text-warning">{{ assessment.passing_marks }}</h5>
+                                <small class="text-muted">Passing Marks</small>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="text-center p-3 bg-light rounded">
+                                <h5 class="mb-0 text-info">{{ assessment.duration_minutes }} min</h5>
+                                <small class="text-muted">Duration</small>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    {% if assessment.description %}
+                    <div class="mb-3">
+                        <strong>Description:</strong>
+                        <p class="text-muted mb-0">{{ assessment.description }}</p>
+                    </div>
+                    {% endif %}
+                    
+                    {% if assessment.instructions %}
+                    <div class="mb-3">
+                        <strong>Instructions:</strong>
+                        <p class="text-muted mb-0">{{ assessment.instructions }}</p>
+                    </div>
+                    {% endif %}
+                    
+                    <form method="POST" action="{% url 'grade_student' assessment.id student.id %}">
+                        {% csrf_token %}
+                        <hr>
+                        <h5 class="mb-3">Grading</h5>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="marks_obtained" class="form-label">Marks Obtained</label>
+                                <div class="input-group">
+                                    <input type="number" name="marks_obtained" id="marks_obtained" 
+                                           class="form-control" 
+                                           value="{{ student_assessment.marks_obtained|default:'' }}"
+                                           min="0" max="{{ assessment.total_marks }}" required>
+                                    <span class="input-group-text">/ {{ assessment.total_marks }}</span>
+                                </div>
+                                <div class="form-text">Enter marks between 0 and {{ assessment.total_marks }}</div>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label for="feedback" class="form-label">Feedback / Remarks</label>
+                            <textarea name="feedback" id="feedback" class="form-control" rows="4"
+                                placeholder="Provide feedback for the student...">{{ student_assessment.feedback|default:'' }}</textarea>
+                        </div>
+                        <div class="text-end">
+                            <button type="submit" class="btn btn-modern btn-primary px-5">
+                                <i class="fas fa-save me-2"></i> Save Grade
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

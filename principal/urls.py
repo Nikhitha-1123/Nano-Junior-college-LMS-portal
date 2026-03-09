@@ -9,6 +9,8 @@ urlpatterns = [
     path('faculty/', views.principal_all_faculty, name='principal_all_faculty'),
     path('faculty/<int:faculty_id>/', views.principal_faculty_detail, name='principal_faculty_detail'),
     path('attendance/', views.principal_attendance, name='principal_attendance'),
+    path('attendance/dashboard/', views.principal_attendance_dashboard, name='principal_attendance_dashboard'),
+    path('attendance/export/', views.principal_attendance_export, name='principal_attendance_export'),
     path('events/', views.principal_events, name='principal_events'),
     path('events/create/', views.principal_create_event, name='principal_create_event'),
     path('events/delete/<int:event_id>/', views.delete_event, name='delete_event'),
@@ -24,4 +26,10 @@ urlpatterns = [
     path('setup/faculty/add/', views.add_faculty, name='add_faculty'),
     path('setup/students/add/', views.add_students, name='add_students'),
     path('setup/subjects/assign/', views.assign_subjects, name='assign_subjects'),
+    
+    # Edit/Delete URLs
+    path('students/edit/<int:student_id>/', views.edit_student, name='edit_student'),
+    path('students/delete/<int:student_id>/', views.delete_student, name='delete_student'),
+    path('faculty/edit/<int:faculty_id>/', views.edit_faculty, name='edit_faculty'),
+    path('faculty/delete/<int:faculty_id>/', views.delete_faculty, name='delete_faculty'),
 ]

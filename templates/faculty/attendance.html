@@ -22,7 +22,7 @@
                     </h5>
                 </div>
                 <div class="card-body px-4 py-4">
-                    <form method="POST" action="{% url 'faculty_take_attendance' %}" class="needs-validation">
+                    <form method="POST" action="{% url 'faculty_attendance' %}" class="needs-validation">
                         {% csrf_token %}
                         <div class="mb-3">
                             <label for="subject" class="form-label fw-bold text-secondary">Subject</label>

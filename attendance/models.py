@@ -2,8 +2,21 @@ from django.db import models
 from django.utils import timezone
 
 
+class WorkingDay(models.Model):
+    """Track working days - holidays should not reduce attendance percentage"""
+    date = models.DateField(unique=True)
+    is_working_day = models.BooleanField(default=True)
+    reason = models.CharField(max_length=100, blank=True, help_text="e.g., Holiday, Sunday, Exam, etc.")
+    
+    class Meta:
+        ordering = ['-date']
+    
+    def __str__(self):
+        return f"{self.date} - {'Working' if self.is_working_day else self.reason}"
+
+
 class Attendance(models.Model):
-    """Daily attendance model"""
+    """Daily attendance model - Once per day in morning"""
     STATUS_CHOICES = [
         ('present', 'Present'),
         ('absent', 'Absent'),
@@ -15,8 +28,9 @@ class Attendance(models.Model):
     date = models.DateField()
     status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='present')
     remarks = models.TextField(blank=True)
-    marked_by = models.ForeignKey('accounts.User', on_delete=models.SET_NULL, null=True, limit_choices_to={'role': 'faculty'})
+    marked_by = models.ForeignKey('accounts.User', on_delete=models.SET_NULL, null=True, blank=True, limit_choices_to={'role': 'faculty'})
     marked_at = models.DateTimeField(default=timezone.now)
+    locked_at = models.DateTimeField(null=True, blank=True, help_text="When attendance was locked for the day")
     
     class Meta:
         unique_together = ['student', 'date']
@@ -24,6 +38,25 @@ class Attendance(models.Model):
     
     def __str__(self):
         return f"{self.student} - {self.date} - {self.get_status_display()}"
+    
+    @property
+    def is_present(self):
+        """Returns True if student is present"""
+        return self.status in ['present', 'late']
+    
+    @property
+    def is_locked(self):
+        """Check if attendance is locked (after 6 PM)"""
+        if self.locked_at:
+            return True
+        # Auto-lock after 6 PM today
+        from django.utils import timezone
+        import datetime
+        now = timezone.now()
+        today_6pm = now.replace(hour=18, minute=0, second=0, microsecond=0)
+        if now > today_6pm and self.date == now.date():
+            return True
+        return False
 
 
 class AttendanceSummary(models.Model):

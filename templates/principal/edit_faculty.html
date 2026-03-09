@@ -1,0 +1,148 @@
+{% extends 'base.html' %}
+
+{% block title %}Edit Faculty - Principal Portal{% endblock %}
+
+{% block extra_css %}
+<style>
+    body {
+        background: linear-gradient(135deg, #EF4444 0%, #8B5CF6 100%);
+        min-height: 100vh;
+        padding: 20px 0;
+    }
+    
+    .container {
+        background: white;
+        border-radius: 25px;
+        padding: 30px;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+    }
+    
+    h2 {
+        color: #EF4444;
+        font-weight: 700;
+    }
+    
+    .form-section-title {
+        font-family: 'Outfit', sans-serif;
+        font-weight: 700;
+        color: #1E293B;
+        margin-bottom: 1rem;
+        padding-bottom: 0.5rem;
+        border-bottom: 2px solid #E2E8F0;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+    
+    .form-label {
+        font-weight: 600;
+        color: #374151;
+    }
+    
+    .form-control:focus {
+        border-color: #EF4444;
+        box-shadow: 0 0 0 0.2rem rgba(239, 68, 68, 0.25);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2><i class="fas fa-user-edit"></i> Edit Faculty Member</h2>
+    
+    <form method="POST" class="mt-4">
+        {% csrf_token %}
+        
+        <h3 class="form-section-title">
+            <i class="fas fa-user text-primary"></i> Personal Information
+        </h3>
+        
+        <div class="row g-3 mb-4">
+            <div class="col-md-6">
+                <div class="mb-3">
+                    <label for="first_name" class="form-label">First Name *</label>
+                    <input type="text" class="form-control" id="first_name" name="first_name" value="{{ faculty.user.first_name }}" required>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="mb-3">
+                    <label for="last_name" class="form-label">Last Name</label>
+                    <input type="text" class="form-control" id="last_name" name="last_name" value="{{ faculty.user.last_name|default:'' }}">
+                </div>
+            </div>
+        </div>
+
+        <h3 class="form-section-title mt-4">
+            <i class="fas fa-key text-warning"></i> Contact Information
+        </h3>
+        
+        <div class="mb-3">
+            <label for="email" class="form-label">Email *</label>
+            <input type="email" class="form-control" id="email" name="email" value="{{ faculty.user.email }}" required>
+        </div>
+        
+        <div class="row g-3 mb-4">
+            <div class="col-md-6">
+                <div class="mb-3">
+                    <label for="phone" class="form-label">Phone</label>
+                    <input type="text" class="form-control" id="phone" name="phone" value="{{ faculty.user.phone|default:'' }}">
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="mb-3">
+                    <label for="address" class="form-label">Address</label>
+                    <textarea class="form-control" id="address" name="address" rows="2">{{ faculty.user.address|default:'' }}</textarea>
+                </div>
+            </div>
+        </div>
+
+        <h3 class="form-section-title mt-4">
+            <i class="fas fa-briefcase text-success"></i> Professional Information
+        </h3>
+        
+        <div class="row g-3 mb-3">
+            <div class="col-md-6">
+                <div class="mb-3">
+                    <label for="employee_id" class="form-label">Employee ID</label>
+                    <input type="text" class="form-control" id="employee_id" name="employee_id" value="{{ faculty.employee_id|default:'' }}">
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="mb-3">
+                    <label for="department" class="form-label">Department</label>
+                    <input type="text" class="form-control" id="department" name="department" value="{{ faculty.department|default:'' }}">
+                </div>
+            </div>
+        </div>
+        
+        <div class="row g-3 mb-4">
+            <div class="col-md-6">
+                <div class="mb-3">
+                    <label for="qualification" class="form-label">Qualification</label>
+                    <input type="text" class="form-control" id="qualification" name="qualification" value="{{ faculty.qualification|default:'' }}">
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="mb-3">
+                    <label for="specialization" class="form-label">Specialization</label>
+                    <input type="text" class="form-control" id="specialization" name="specialization" value="{{ faculty.specialization|default:'' }}">
+                </div>
+            </div>
+        </div>
+        
+        <div class="mb-3">
+            <label for="date_of_joining" class="form-label">Date of Joining</label>
+            <input type="date" class="form-control" id="date_of_joining" name="date_of_joining" value="{{ faculty.date_of_joining|date:'Y-m-d'|default:'' }}">
+        </div>
+        
+        <div class="mt-4">
+            <button type="submit" class="btn btn-primary">
+                <i class="fas fa-save me-2"></i> Save Changes
+            </button>
+            <a href="{% url 'principal_faculty_detail' faculty.id %}" class="btn btn-secondary">
+                <i class="fas fa-times me-2"></i> Cancel
+            </a>
+        </div>
+    </form>
+</div>
+{% endblock %}

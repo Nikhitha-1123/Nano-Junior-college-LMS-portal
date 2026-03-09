@@ -161,6 +161,9 @@
             <a href="{% url 'faculty_events' %}">
                 <i class="fas fa-calendar-alt text-center" style="width: 25px;"></i> Events
             </a>
+            <a href="{% url 'faculty_chat' %}">
+                <i class="fas fa-comments text-center" style="width: 25px;"></i> Chat w/ Students
+            </a>
         </nav>
     </div>
 
@@ -226,7 +229,7 @@
                             </h5>
                         </div>
                         <div class="card-body">
-                            <a href="{% url 'faculty_take_attendance' %}" class="quick-action-btn pink">
+                            <a href="{% url 'faculty_attendance' %}" class="quick-action-btn pink">
                                 <i class="fas fa-clipboard-check"></i>
                                 <span>Take Attendance</span>
                             </a>

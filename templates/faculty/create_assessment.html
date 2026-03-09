@@ -28,11 +28,11 @@
                         <input type="text" name="title" id="title" class="form-control" required>
                     </div>
                     <div class="col-md-6 mb-3">
-                        <label for="class_section" class="form-label">Class</label>
+                        <label for="class_section" class="form-label">Class Section</label>
                         <select name="class_section" id="class_section" class="form-select" required>
                             <option value="">Select Class</option>
                             {% for class in class_sections %}
-                            <option value="{{ class.id }}">{{ class.name }} - {{ class.section }}</option>
+                            <option value="{{ class.id }}">{{ class.grade.name }} - {{ class.section }}</option>
                             {% endfor %}
                         </select>
                     </div>
@@ -48,29 +48,52 @@
                         </select>
                     </div>
                     <div class="col-md-6 mb-3">
-                        <label for="exam_type" class="form-label">Exam Type</label>
-                        <select name="exam_type" id="exam_type" class="form-select" required>
-                            <option value="unit_test">Unit Test</option>
-                            <option value="mid_term">Mid Term</option>
-                            <option value="final">Final Exam</option>
+                        <label for="assessment_type" class="form-label">Assessment Type</label>
+                        <select name="assessment_type" id="assessment_type" class="form-select" required>
                             <option value="quiz">Quiz</option>
+                            <option value="test">Test</option>
+                            <option value="midterm">Midterm</option>
+                            <option value="final">Final Exam</option>
                             <option value="assignment">Assignment</option>
+                            <option value="project">Project</option>
                         </select>
                     </div>
                 </div>
                 <div class="row">
-                    <div class="col-md-6 mb-3">
+                    <div class="col-md-3 mb-3">
                         <label for="total_marks" class="form-label">Total Marks</label>
                         <input type="number" name="total_marks" id="total_marks" class="form-control" required>
                     </div>
+                    <div class="col-md-3 mb-3">
+                        <label for="passing_marks" class="form-label">Passing Marks</label>
+                        <input type="number" name="passing_marks" id="passing_marks" class="form-control" required>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <label for="weightage" class="form-label">Weightage (%)</label>
+                        <input type="number" name="weightage" id="weightage" class="form-control" step="0.01" placeholder="e.g. 10.5">
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <label for="duration_minutes" class="form-label">Duration (minutes)</label>
+                        <input type="number" name="duration_minutes" id="duration_minutes" class="form-control" value="60">
+                    </div>
+                </div>
+                <div class="row">
                     <div class="col-md-6 mb-3">
-                        <label for="date" class="form-label">Date</label>
-                        <input type="date" name="date" id="date" class="form-control" required>
+                        <label for="start_date" class="form-label">Start Date & Time</label>
+                        <input type="datetime-local" name="start_date" id="start_date" class="form-control" required>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label for="end_date" class="form-label">End Date & Time</label>
+                        <input type="datetime-local" name="end_date" id="end_date" class="form-control" required>
                     </div>
                 </div>
                 <div class="mb-3">
                     <label for="description" class="form-label">Description</label>
                     <textarea name="description" id="description" class="form-control" rows="3"></textarea>
+                </div>
+                <div class="mb-3">
+                    <label for="instructions" class="form-label">Instructions</label>
+                    <textarea name="instructions" id="instructions" class="form-control" rows="2" placeholder="Additional instructions for students..."></textarea>
                 </div>
                 <button type="submit" class="btn btn-modern btn-primary">
                     <i class="fas fa-save me-2"></i> Create Assessment

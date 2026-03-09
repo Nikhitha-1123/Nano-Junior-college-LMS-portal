@@ -5,7 +5,7 @@ from django.db import models
 from django.contrib import messages
 from django.http import JsonResponse, HttpResponse
 import csv
-from accounts.models import StudentProfile, FacultyProfile, PrincipalProfile, User, Stream
+from accounts.models import StudentProfile, FacultyProfile, PrincipalProfile, ParentProfile, User, Stream
 from accounts.decorators import principal_required
 from academics.models import Event, ClassSection, Grade, Subject
 from assessments.models import Assessment, Result
@@ -101,14 +101,213 @@ def principal_all_faculty(request):
     return render(request, 'principal/all_faculty.html', {'faculty': faculty})
 
 
+# ==================== Edit Student View ====================
+
+@login_required
+def edit_student(request, student_id):
+    """Edit student details"""
+    if request.user.role != 'principal':
+        messages.error(request, 'Access denied.')
+        return redirect('principal_dashboard')
+    
+    student = get_object_or_404(StudentProfile, id=student_id)
+    grades = Grade.objects.all()
+    streams = Stream.objects.all()
+    
+    if request.method == 'POST':
+        # Get user data
+        first_name = request.POST.get('first_name')
+        last_name = request.POST.get('last_name')
+        email = request.POST.get('email')
+        phone = request.POST.get('phone', '')
+        student_id_num = request.POST.get('student_id', '')
+        grade = request.POST.get('grade')
+        section = request.POST.get('section', '')
+        stream_id = request.POST.get('stream')
+        
+        # Parent details
+        parent_first_name = request.POST.get('parent_first_name', '')
+        parent_last_name = request.POST.get('parent_last_name', '')
+        parent_username = request.POST.get('parent_username', '')
+        parent_email = request.POST.get('parent_email', '')
+        parent_phone = request.POST.get('parent_phone', '')
+        
+        # Validate required fields
+        if not all([first_name, email, grade]):
+            messages.error(request, 'Please fill in all required fields.')
+            return redirect('edit_student', student_id=student_id)
+        
+        # Update student user
+        user = student.user
+        user.first_name = first_name
+        user.last_name = last_name
+        user.email = email
+        user.phone = phone
+        user.save()
+        
+        # Update student profile
+        grade_obj = Grade.objects.get(id=grade)
+        stream = Stream.objects.get(id=stream_id) if stream_id else None
+        
+        student.student_id = student_id_num
+        student.grade = grade_obj.name
+        student.section = section
+        student.stream = stream
+        student.save()
+        
+        # Handle parent update
+        if parent_first_name and parent_username:
+            # Check if parent exists by username
+            parent_user = None
+            if User.objects.filter(username=parent_username).exists():
+                parent_user = User.objects.get(username=parent_username)
+                # Update existing parent
+                parent_user.first_name = parent_first_name
+                parent_user.last_name = parent_last_name
+                parent_user.email = parent_email if parent_email else parent_user.email
+                parent_user.phone = parent_phone if parent_phone else parent_user.phone
+                parent_user.save()
+            else:
+                # Create new parent user
+                parent_user = User.objects.create_user(
+                    username=parent_username,
+                    email=parent_email if parent_email else f"{parent_username}@parent.com",
+                    password='parent123',  # Default password
+                    first_name=parent_first_name,
+                    last_name=parent_last_name,
+                    phone=parent_phone,
+                    role='parent'
+                )
+                # Create parent profile
+                ParentProfile.objects.create(user=parent_user)
+            
+            # Link parent to student
+            if parent_user:
+                student.parent = parent_user
+                student.save()
+                
+                # Add student to parent's children
+                try:
+                    parent_profile = parent_user.parent_profile
+                    parent_profile.children.add(student)
+                except ParentProfile.DoesNotExist:
+                    pass
+        
+        messages.success(request, f'Student {first_name} {last_name} updated successfully!')
+        return redirect('principal_student_detail', student_id=student_id)
+    
+    return render(request, 'principal/edit_student.html', {
+        'student': student,
+        'grades': grades,
+        'streams': streams
+    })
+
+
+# ==================== Edit Faculty View ====================
+
+@login_required
+def edit_faculty(request, faculty_id):
+    """Edit faculty details"""
+    if request.user.role != 'principal':
+        messages.error(request, 'Access denied.')
+        return redirect('principal_dashboard')
+    
+    faculty = get_object_or_404(FacultyProfile, id=faculty_id)
+    
+    if request.method == 'POST':
+        # Get user data
+        first_name = request.POST.get('first_name')
+        last_name = request.POST.get('last_name')
+        email = request.POST.get('email')
+        phone = request.POST.get('phone', '')
+        address = request.POST.get('address', '')
+        employee_id = request.POST.get('employee_id', '')
+        department = request.POST.get('department', '')
+        qualification = request.POST.get('qualification', '')
+        specialization = request.POST.get('specialization', '')
+        date_of_joining = request.POST.get('date_of_joining')
+        
+        # Validate required fields
+        if not all([first_name, email]):
+            messages.error(request, 'Please fill in all required fields.')
+            return redirect('edit_faculty', faculty_id=faculty_id)
+        
+        # Update user
+        user = faculty.user
+        user.first_name = first_name
+        user.last_name = last_name
+        user.email = email
+        user.phone = phone
+        user.address = address
+        user.save()
+        
+        # Update faculty profile
+        faculty.employee_id = employee_id
+        faculty.department = department
+        faculty.qualification = qualification
+        faculty.specialization = specialization
+        
+        # Parse date of joining
+        from datetime import datetime
+        try:
+            faculty.date_of_joining = datetime.strptime(date_of_joining, '%Y-%m-%d').date() if date_of_joining else None
+        except ValueError:
+            faculty.date_of_joining = None
+        
+        faculty.save()
+        
+        messages.success(request, f'Faculty {first_name} {last_name} updated successfully!')
+        return redirect('principal_faculty_detail', faculty_id=faculty_id)
+    
+    return render(request, 'principal/edit_faculty.html', {'faculty': faculty})
+
+
+@login_required
+def delete_student(request, student_id):
+    """Delete a student"""
+    if request.user.role != 'principal':
+        messages.error(request, 'Access denied.')
+        return redirect('principal_dashboard')
+    
+    student = get_object_or_404(StudentProfile, id=student_id)
+    student_name = student.user.get_full_name()
+    student.delete()
+    messages.success(request, f'Student {student_name} deleted successfully!')
+    return redirect('principal_all_students')
+
+
+@login_required
+def delete_faculty(request, faculty_id):
+    """Delete a faculty member"""
+    if request.user.role != 'principal':
+        messages.error(request, 'Access denied.')
+        return redirect('principal_dashboard')
+    
+    faculty = get_object_or_404(FacultyProfile, id=faculty_id)
+    faculty_name = faculty.user.get_full_name()
+    faculty.delete()
+    messages.success(request, f'Faculty {faculty_name} deleted successfully!')
+    return redirect('principal_all_faculty')
+
+
 @login_required
 @principal_required
 def principal_faculty_detail(request, faculty_id):
     """Principal view faculty details"""
+    from academics.models import ClassSchedule
+    
     faculty = get_object_or_404(FacultyProfile, id=faculty_id)
     
-    # Get faculty's classes
-    class_sections = ClassSection.objects.filter(faculty=faculty.user)
+    # Get faculty's classes through ClassSchedule
+    class_schedules = ClassSchedule.objects.filter(teacher=faculty.user).select_related('class_section', 'subject')
+    
+    # Get unique class sections from schedules
+    class_sections = []
+    seen_sections = set()
+    for schedule in class_schedules:
+        if schedule.class_section.id not in seen_sections:
+            class_sections.append(schedule.class_section)
+            seen_sections.add(schedule.class_section.id)
     
     # Get faculty's assessments
     assessments = Assessment.objects.filter(created_by=faculty.user).order_by('-created_at')
@@ -127,30 +326,389 @@ def principal_faculty_detail(request, faculty_id):
 @login_required
 @principal_required
 def principal_attendance(request):
-    """Principal view attendance overview"""
+    """Principal view attendance overview - redirects to dashboard"""
+    return redirect('principal_attendance_dashboard')
+
+
+@login_required
+@principal_required
+def principal_attendance_dashboard(request):
+    """Principal attendance dashboard with comprehensive analytics"""
     import datetime
-    from django.db.models import Count
+    from django.db.models import Count, Avg, Q, F
+    from django.db.models.functions import ExtractMonth, ExtractYear
     
-    # Get date filter
-    date_str = request.GET.get('date')
-    if date_str:
-        selected_date = datetime.datetime.strptime(date_str, '%Y-%m-%d').date()
+    today = datetime.date.today()
+    
+    # ========== 1. Overall Attendance Summary ==========
+    total_students = StudentProfile.objects.count()
+    
+    # Calculate overall attendance percentage (last 30 days)
+    thirty_days_ago = today - datetime.timedelta(days=30)
+    recent_attendances = Attendance.objects.filter(date__gte=thirty_days_ago)
+    
+    if total_students > 0:
+        total_possible = total_students * 30  # 30 days
+        total_present = recent_attendances.filter(status__in=['present', 'late']).count()
+        overall_attendance = round((total_present / total_possible) * 100, 1) if total_possible > 0 else 0
     else:
-        selected_date = datetime.date.today()
+        overall_attendance = 0
     
-    # Get attendance for selected date
-    class_attendances = Attendance.objects.filter(date=selected_date).select_related('student__user')
+    # Students below 75% (from attendance summaries or calculated)
+    below_75_count = 0
+    # Get students with low attendance from recent records
+    student_attendance = recent_attendances.values('student').annotate(
+        present_count=Count('id', filter=Q(status__in=['present', 'late']))
+    )
+    for sa in student_attendance:
+        if (sa['present_count'] / 30 * 100) < 75:
+            below_75_count += 1
     
-    prev_date = selected_date - datetime.timedelta(days=1)
-    next_date = selected_date + datetime.timedelta(days=1)
+    # Today's absent count
+    today_absent = Attendance.objects.filter(date=today, status='absent').count()
+    today_present = Attendance.objects.filter(date=today, status__in=['present', 'late']).count()
+    
+    # ========== 2. Branch-wise (Stream) Attendance ==========
+    streams = Stream.objects.all()
+    branch_data = []
+    
+    for stream in streams:
+        stream_students = StudentProfile.objects.filter(stream=stream)
+        student_count = stream_students.count()
+        
+        if student_count > 0:
+            # Calculate average attendance for this stream (last 30 days)
+            stream_attendances = recent_attendances.filter(student__in=stream_students)
+            stream_total_possible = student_count * 30
+            stream_present = stream_attendances.filter(status__in=['present', 'late']).count()
+            avg_attendance = round((stream_present / stream_total_possible) * 100, 1) if stream_total_possible > 0 else 0
+            
+            # Count below 75%
+            below_75 = 0
+            stream_student_att = stream_attendances.values('student').annotate(
+                present_count=Count('id', filter=Q(status__in=['present', 'late']))
+            )
+            for sa in stream_student_att:
+                if (sa['present_count'] / 30 * 100) < 75:
+                    below_75 += 1
+            
+            branch_data.append({
+                'name': stream.get_name_display() if stream.name else stream.code,
+                'code': stream.code,
+                'students': student_count,
+                'avg_attendance': avg_attendance,
+                'below_75': below_75,
+                'stream_id': stream.id
+            })
+    
+    # ========== 3. Section-wise Drill Down ==========
+    from academics.models import ClassSection
+    section_data = []
+    
+    # Get unique grade-section combinations
+    sections = ClassSection.objects.all().select_related('grade')
+    
+    for section in sections:
+        section_students = StudentProfile.objects.filter(grade=section.grade.name, section=section.section)
+        student_count = section_students.count()
+        
+        if student_count > 0:
+            section_attendances = recent_attendances.filter(student__in=section_students)
+            section_total_possible = student_count * 30
+            section_present = section_attendances.filter(status__in=['present', 'late']).count()
+            avg_attendance = round((section_present / section_total_possible) * 100, 1) if section_total_possible > 0 else 0
+            
+            # Count below 75%
+            below_75 = 0
+            section_student_att = section_attendances.values('student').annotate(
+                present_count=Count('id', filter=Q(status__in=['present', 'late']))
+            )
+            for sa in section_student_att:
+                if (sa['present_count'] / 30 * 100) < 75:
+                    below_75 += 1
+            
+            section_data.append({
+                'grade': section.grade.name,
+                'section': section.section,
+                'students': student_count,
+                'avg_attendance': avg_attendance,
+                'below_75': below_75,
+                'section_id': section.id
+            })
+    
+    # ========== 4. Low Attendance Students List ==========
+    filter_threshold = request.GET.get('threshold', '75')
+    threshold = int(filter_threshold)
+    
+    # Get all students with their attendance percentages
+    low_attendance_students = []
+    
+    # Get all students with attendance in last 30 days
+    all_students_with_att = recent_attendances.values('student').annotate(
+        present_count=Count('id', filter=Q(status__in=['present', 'late'])),
+        total_count=Count('id')
+    )
+    
+    for sa in all_students_with_att:
+        attendance_pct = round((sa['present_count'] / 30) * 100, 1) if sa['total_count'] > 0 else 0
+        if attendance_pct < threshold:
+            try:
+                student = StudentProfile.objects.select_related('user', 'parent').get(id=sa['student'])
+                parent_phone = student.parent.phone if student.parent else 'N/A'
+                low_attendance_students.append({
+                    'id': student.id,
+                    'name': student.user.get_full_name() or student.user.username,
+                    'roll_no': student.student_id or 'N/A',
+                    'branch': student.stream.get_name_display() if student.stream else 'N/A',
+                    'attendance_pct': attendance_pct,
+                    'parent_phone': parent_phone
+                })
+            except StudentProfile.DoesNotExist:
+                pass
+    
+    # Sort by attendance percentage ascending
+    low_attendance_students.sort(key=lambda x: x['attendance_pct'])
+    
+    # ========== 5. Monthly Attendance Trend ==========
+    monthly_trend = []
+    for i in range(5, -1, -1):  # Last 6 months
+        month_date = today.replace(day=1) - datetime.timedelta(days=i*30)
+        month = month_date.month
+        year = month_date.year
+        
+        month_attendances = Attendance.objects.filter(date__year=year, date__month=month)
+        month_total_possible = total_students * 30  # Approximate
+        month_present = month_attendances.filter(status__in=['present', 'late']).count()
+        
+        if month_total_possible > 0:
+            month_pct = round((month_present / month_total_possible) * 100, 1)
+        else:
+            month_pct = 0
+        
+        monthly_trend.append({
+            'month': month_date.strftime('%b'),
+            'year': year,
+            'percentage': month_pct
+        })
+    
+    # ========== 6. Today's Attendance Snapshot ==========
+    total_today = Attendance.objects.filter(date=today).count()
+    if total_today == 0:
+        # If no attendance marked today, show placeholder
+        total_today = total_students
+        today_present_pct = 0
+    else:
+        today_present_pct = round((today_present / total_today) * 100, 1) if total_today > 0 else 0
+    
+    # Today's absent students list
+    absent_today = Attendance.objects.filter(date=today, status='absent').select_related('student__user')
+    absent_students_list = [
+        {
+            'name': a.student.user.get_full_name(),
+            'student_id': a.student.student_id,
+            'grade': a.student.grade
+        }
+        for a in absent_today
+    ]
+    
+    # ========== 7. Alerts & Comparisons ==========
+    # Red alert if more than 20% absent today
+    absent_pct_today = round((today_absent / total_students) * 100, 1) if total_students > 0 else 0
+    red_alert = absent_pct_today > 20
+    
+    # Highlight lowest branch
+    lowest_branch = min(branch_data, key=lambda x: x['avg_attendance']) if branch_data else None
+    
+    # Compare this month vs last month
+    current_month = today.month
+    current_year = today.year
+    
+    if current_month == 1:
+        last_month = 12
+        last_year = current_year - 1
+    else:
+        last_month = current_month - 1
+        last_year = current_year
+    
+    # Current month attendance
+    current_month_att = Attendance.objects.filter(date__year=current_year, date__month=current_month)
+    curr_month_total = total_students * today.day
+    curr_month_present = current_month_att.filter(status__in=['present', 'late']).count()
+    curr_month_pct = round((curr_month_present / curr_month_total) * 100, 1) if curr_month_total > 0 else 0
+    
+    # Last month attendance
+    last_month_att = Attendance.objects.filter(date__year=last_year, date__month=last_month)
+    import calendar
+    last_month_days = calendar.monthrange(last_year, last_month)[1]
+    last_month_total = total_students * last_month_days
+    last_month_present = last_month_att.filter(status__in=['present', 'late']).count()
+    last_month_pct = round((last_month_present / last_month_total) * 100, 1) if last_month_total > 0 else 0
+    
+    month_comparison = curr_month_pct - last_month_pct
+    
+    # Handle branch filter for section drill-down
+    selected_stream = request.GET.get('stream')
+    filtered_sections = section_data
+    if selected_stream:
+        try:
+            stream_obj = Stream.objects.get(id=selected_stream)
+            filtered_sections = [s for s in section_data if stream_obj.code.lower() in s['grade'].lower()]
+        except Stream.DoesNotExist:
+            pass
     
     context = {
-        'selected_date': selected_date,
-        'prev_date': prev_date,
-        'next_date': next_date,
-        'class_attendances': class_attendances,
+        # 1. Overall Summary
+        'overall_attendance': overall_attendance,
+        'total_students': total_students,
+        'below_75_count': below_75_count,
+        'today_absent': today_absent,
+        
+        # 2. Branch-wise
+        'branch_data': branch_data,
+        
+        # 3. Section-wise
+        'section_data': filtered_sections[:20],  # Limit to 20 for display
+        'selected_stream': selected_stream,
+        
+        # 4. Low Attendance Students
+        'low_attendance_students': low_attendance_students[:50],  # Limit to 50
+        'filter_threshold': threshold,
+        
+        # 5. Monthly Trend
+        'monthly_trend': monthly_trend,
+        
+        # 6. Today's Snapshot
+        'today_present': today_present,
+        'today_absent': today_absent,
+        'today_total': total_students,
+        'today_percentage': today_present_pct,
+        'absent_students_list': absent_students_list[:20],  # Limit to 20
+        
+        # 7. Alerts & Comparisons
+        'red_alert': red_alert,
+        'absent_pct_today': absent_pct_today,
+        'lowest_branch': lowest_branch,
+        'month_comparison': month_comparison,
+        'curr_month_pct': curr_month_pct,
+        'last_month_pct': last_month_pct,
     }
     return render(request, 'principal/attendance.html', context)
+
+
+@login_required
+@principal_required
+def principal_attendance_export(request):
+    """Export attendance reports"""
+    import datetime
+    from django.db.models import Count, Q
+    
+    export_type = request.GET.get('type', 'summary')
+    today = datetime.date.today()
+    thirty_days_ago = today - datetime.timedelta(days=30)
+    
+    response = HttpResponse(content_type='text/csv')
+    response['Content-Disposition'] = f'attachment; filename="attendance_report_{today}.csv"'
+    
+    writer = csv.writer(response)
+    
+    if export_type == 'below_75':
+        writer.writerow(['Student Name', 'Roll No', 'Branch', 'Attendance %', 'Parent Phone'])
+        
+        recent_attendances = Attendance.objects.filter(date__gte=thirty_days_ago)
+        student_attendance = recent_attendances.values('student').annotate(
+            present_count=Count('id', filter=Q(status__in=['present', 'late']))
+        )
+        
+        for sa in student_attendance:
+            attendance_pct = round((sa['present_count'] / 30) * 100, 1)
+            if attendance_pct < 75:
+                try:
+                    student = StudentProfile.objects.select_related('user', 'parent').get(id=sa['student'])
+                    parent_phone = student.parent.phone if student.parent else 'N/A'
+                    writer.writerow([
+                        student.user.get_full_name(),
+                        student.student_id or '',
+                        student.stream.get_name_display() if student.stream else 'N/A',
+                        f"{attendance_pct}%",
+                        parent_phone
+                    ])
+                except StudentProfile.DoesNotExist:
+                    pass
+    
+    elif export_type == 'branch':
+        writer.writerow(['Branch', 'Total Students', 'Avg Attendance %', 'Below 75% Count'])
+        
+        for stream in Stream.objects.all():
+            stream_students = StudentProfile.objects.filter(stream=stream)
+            student_count = stream_students.count()
+            
+            if student_count > 0:
+                stream_attendances = recent_attendances.filter(student__in=stream_students)
+                stream_total_possible = student_count * 30
+                stream_present = stream_attendances.filter(status__in=['present', 'late']).count()
+                avg_attendance = round((stream_present / stream_total_possible) * 100, 1) if stream_total_possible > 0 else 0
+                
+                below_75 = 0
+                stream_student_att = stream_attendances.values('student').annotate(
+                    present_count=Count('id', filter=Q(status__in=['present', 'late']))
+                )
+                for sa in stream_student_att:
+                    if (sa['present_count'] / 30 * 100) < 75:
+                        below_75 += 1
+                
+                writer.writerow([
+                    stream.get_name_display() if stream.name else stream.code,
+                    student_count,
+                    f"{avg_attendance}%",
+                    below_75
+                ])
+    
+    elif export_type == 'today':
+        writer.writerow(['Student Name', 'Student ID', 'Grade', 'Status'])
+        
+        attendances = Attendance.objects.filter(date=today).select_related('student__user')
+        for att in attendances:
+            writer.writerow([
+                att.student.user.get_full_name(),
+                att.student.student_id or '',
+                att.student.grade or '',
+                att.get_status_display()
+            ])
+        
+        # Add absent count summary
+        absent_count = attendances.filter(status='absent').count()
+        writer.writerow([])
+        writer.writerow(['Total Absent', absent_count])
+    
+    else:  # summary
+        writer.writerow(['Metric', 'Value'])
+        
+        total_students = StudentProfile.objects.count()
+        recent_attendances = Attendance.objects.filter(date__gte=thirty_days_ago)
+        
+        total_possible = total_students * 30
+        total_present = recent_attendances.filter(status__in=['present', 'late']).count()
+        overall_attendance = round((total_present / total_possible) * 100, 1) if total_possible > 0 else 0
+        
+        writer.writerow(['Overall College Attendance', f"{overall_attendance}%"])
+        writer.writerow(['Total Students', total_students])
+        writer.writerow(['Report Date', today])
+        
+        # Below 75 count
+        below_75 = 0
+        student_attendance = recent_attendances.values('student').annotate(
+            present_count=Count('id', filter=Q(status__in=['present', 'late']))
+        )
+        for sa in student_attendance:
+            if (sa['present_count'] / 30 * 100) < 75:
+                below_75 += 1
+        writer.writerow(['Below 75% Students', below_75])
+        
+        # Today's absent
+        today_absent = Attendance.objects.filter(date=today, status='absent').count()
+        writer.writerow(['Today Absent', today_absent])
+    
+    return response
 
 
 @login_required
@@ -508,6 +1066,15 @@ def add_students(request):
             section = request.POST.get('section', '')
             stream_id = request.POST.get('stream')
             
+            # Parent details
+            parent_first_name = request.POST.get('parent_first_name', '')
+            parent_last_name = request.POST.get('parent_last_name', '')
+            parent_username = request.POST.get('parent_username', '')
+            parent_password = request.POST.get('parent_password', 'parent123')
+            parent_email = request.POST.get('parent_email', '')
+            parent_phone = request.POST.get('parent_phone', '')
+            parent_occupation = request.POST.get('parent_occupation', '')
+            
             # Validate required fields
             if not all([first_name, username, email, password, grade]):
                 messages.error(request, 'Please fill in all required fields.')
@@ -532,16 +1099,57 @@ def add_students(request):
             grade_obj = Grade.objects.get(id=grade)
             stream = Stream.objects.get(id=stream_id) if stream_id else None
             
+            parent_user = None
+            # Create parent user if parent details are provided
+            if parent_first_name and parent_username:
+                # Check if parent username already exists
+                if not User.objects.filter(username=parent_username).exists():
+                    parent_user = User.objects.create_user(
+                        username=parent_username,
+                        email=parent_email if parent_email else f"{parent_username}@parent.com",
+                        password='parent123',  # Default password
+                        first_name=parent_first_name,
+                        last_name=parent_last_name,
+                        phone=parent_phone,
+                        role='parent'
+                    )
+                    
+                    # Create parent profile with occupation
+                    if parent_occupation:
+                        ParentProfile.objects.create(
+                            user=parent_user,
+                            occupation=parent_occupation
+                        )
+                else:
+                    # Use existing parent user
+                    parent_user = User.objects.filter(username=parent_username).first()
+            
             # Create student profile
-            StudentProfile.objects.create(
+            student_profile = StudentProfile.objects.create(
                 user=user,
                 student_id=student_id,
                 grade=grade_obj.name,
                 section=section,
-                stream=stream
+                stream=stream,
+                parent=parent_user
             )
             
+            # Link parent to student if parent exists
+            if parent_user:
+                try:
+                    parent_profile = parent_user.parent_profile
+                    parent_profile.children.add(student_profile)
+                except ParentProfile.DoesNotExist:
+                    # Create parent profile if it doesn't exist
+                    parent_profile = ParentProfile.objects.create(
+                        user=parent_user,
+                        occupation=parent_occupation
+                    )
+                    parent_profile.children.add(student_profile)
+            
             messages.success(request, f'Student {first_name} {last_name} added successfully!')
+            if parent_user:
+                messages.success(request, f'Parent account also created for {parent_first_name} {parent_last_name}!')
             return redirect('add_students')
         
         # Bulk upload via CSV
@@ -564,6 +1172,7 @@ def add_students(request):
                 next(reader)  # Skip header row
                 
                 added_count = 0
+                parents_added_count = 0
                 error_count = 0
                 errors = []
                 
@@ -578,6 +1187,14 @@ def add_students(request):
                             grade = row[5].strip()
                             section = row[6].strip() if len(row) > 6 else ''
                             stream_code = row[7].strip() if len(row) > 7 else ''
+                            
+                            # Parent details (optional columns 8-13)
+                            parent_first_name = row[8].strip() if len(row) > 8 else ''
+                            parent_last_name = row[9].strip() if len(row) > 9 else ''
+                            parent_username = row[10].strip() if len(row) > 10 else ''
+                            parent_email = row[11].strip() if len(row) > 11 else ''
+                            parent_phone = row[12].strip() if len(row) > 12 else ''
+                            parent_occupation = row[13].strip() if len(row) > 13 else ''
                             
                             # Skip if username exists
                             if User.objects.filter(username=username).exists():
@@ -600,14 +1217,55 @@ def add_students(request):
                             if stream_code:
                                 stream = Stream.objects.filter(code=stream_code).first()
                             
+                            parent_user = None
+                            # Create parent user if parent details are provided
+                            if parent_first_name and parent_username:
+                                # Check if parent username already exists
+                                if not User.objects.filter(username=parent_username).exists():
+                                    parent_user = User.objects.create_user(
+                                        username=parent_username,
+                                        email=parent_email if parent_email else f"{parent_username}@parent.com",
+                                        password='parent123',  # Default password
+                                        first_name=parent_first_name,
+                                        last_name=parent_last_name,
+                                        phone=parent_phone,
+                                        role='parent'
+                                    )
+                                    
+                                    # Create parent profile with occupation
+                                    if parent_occupation:
+                                        ParentProfile.objects.create(
+                                            user=parent_user,
+                                            occupation=parent_occupation
+                                        )
+                                    parents_added_count += 1
+                                else:
+                                    # Use existing parent user
+                                    parent_user = User.objects.filter(username=parent_username).first()
+                            
                             # Create student profile
-                            StudentProfile.objects.create(
+                            student_profile = StudentProfile.objects.create(
                                 user=user,
                                 student_id=student_id,
                                 grade=grade,
                                 section=section,
-                                stream=stream
+                                stream=stream,
+                                parent=parent_user
                             )
+                            
+                            # Link parent to student if parent exists
+                            if parent_user:
+                                try:
+                                    parent_profile = parent_user.parent_profile
+                                    parent_profile.children.add(student_profile)
+                                except ParentProfile.DoesNotExist:
+                                    # Create parent profile if it doesn't exist
+                                    parent_profile = ParentProfile.objects.create(
+                                        user=parent_user,
+                                        occupation=parent_occupation
+                                    )
+                                    parent_profile.children.add(student_profile)
+                            
                             added_count += 1
                         except Exception as e:
                             error_count += 1
@@ -615,6 +1273,8 @@ def add_students(request):
                 
                 if added_count > 0:
                     messages.success(request, f'Successfully added {added_count} students!')
+                if parents_added_count > 0:
+                    messages.success(request, f'Successfully created {parents_added_count} parent accounts!')
                 if error_count > 0:
                     messages.warning(request, f'{error_count} errors: {", ".join(errors[:3])}')
                     
@@ -876,29 +1536,3 @@ def lock_marks(request):
     return render(request, 'principal/lock_marks.html', context)
 
 
-@login_required
-def delete_student(request, student_id):
-    """Delete a student"""
-    if request.user.role != 'principal':
-        messages.error(request, 'Access denied.')
-        return redirect('principal_dashboard')
-    
-    student = get_object_or_404(StudentProfile, id=student_id)
-    student_name = student.user.get_full_name()
-    student.delete()
-    messages.success(request, f'Student {student_name} deleted successfully!')
-    return redirect('principal_all_students')
-
-
-@login_required
-def delete_faculty(request, faculty_id):
-    """Delete a faculty member"""
-    if request.user.role != 'principal':
-        messages.error(request, 'Access denied.')
-        return redirect('principal_dashboard')
-    
-    faculty = get_object_or_404(FacultyProfile, id=faculty_id)
-    faculty_name = faculty.user.get_full_name()
-    faculty.delete()
-    messages.success(request, f'Faculty {faculty_name} deleted successfully!')
-    return redirect('principal_all_faculty')

@@ -1,0 +1,109 @@
+{% extends 'base.html' %}
+
+{% block title %}Edit Question - Faculty Portal{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="text-primary fw-bold">
+            <i class="fas fa-edit me-2"></i> Edit Question
+        </h2>
+        <a href="{% url 'manage_questions' assessment.id %}" class="btn btn-modern btn-light">
+            <i class="fas fa-arrow-left me-2"></i> Back to Questions
+        </a>
+    </div>
+
+    <div class="glass-card fade-in-up">
+        <div class="card-header bg-transparent border-bottom px-4 py-3">
+            <h5 class="mb-0 text-dark fw-bold">
+                <i class="fas fa-question text-primary me-2"></i> Question Details
+            </h5>
+        </div>
+        <div class="card-body">
+            <form method="POST" action="{% url 'edit_question' question.id %}">
+                {% csrf_token %}
+                <div class="mb-3">
+                    <label for="question_text" class="form-label">Question Text</label>
+                    <textarea name="question_text" id="question_text" class="form-control" rows="3" required>{{ question.question_text }}</textarea>
+                </div>
+                
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label for="question_type" class="form-label">Question Type</label>
+                        <select name="question_type" id="question_type" class="form-select" required onchange="toggleOptions()">
+                            <option value="mcq" {% if question.question_type == 'mcq' %}selected{% endif %}>Multiple Choice (MCQ)</option>
+                            <option value="short" {% if question.question_type == 'short' %}selected{% endif %}>Short Answer</option>
+                            <option value="long" {% if question.question_type == 'long' %}selected{% endif %}>Long Answer</option>
+                            <option value="true_false" {% if question.question_type == 'true_false' %}selected{% endif %}>True/False</option>
+                        </select>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label for="marks" class="form-label">Marks</label>
+                        <input type="number" name="marks" id="marks" class="form-control" value="{{ question.marks }}" min="1" required>
+                    </div>
+                </div>
+                
+                <!-- MCQ Options -->
+                <div id="mcq-options" class="mb-3" {% if question.question_type != 'mcq' %}style="display:none;"{% endif %}>
+                    <label class="form-label fw-bold text-secondary">MCQ Options</label>
+                    <div class="row">
+                        <div class="col-md-6 mb-2">
+                            <div class="input-group">
+                                <span class="input-group-text">A</span>
+                                <input type="text" name="option_a" class="form-control" placeholder="Option A" value="{{ question.options.A|default:'' }}">
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-2">
+                            <div class="input-group">
+                                <span class="input-group-text">B</span>
+                                <input type="text" name="option_b" class="form-control" placeholder="Option B" value="{{ question.options.B|default:'' }}">
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-2">
+                            <div class="input-group">
+                                <span class="input-group-text">C</span>
+                                <input type="text" name="option_c" class="form-control" placeholder="Option C" value="{{ question.options.C|default:'' }}">
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-2">
+                            <div class="input-group">
+                                <span class="input-group-text">D</span>
+                                <input type="text" name="option_d" class="form-control" placeholder="Option D" value="{{ question.options.D|default:'' }}">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="mb-3">
+                    <label for="correct_answer" class="form-label">Correct Answer</label>
+                    <input type="text" name="correct_answer" id="correct_answer" class="form-control" value="{{ question.correct_answer }}" required>
+                    <small class="text-muted">For MCQ, enter the letter (A, B, C, or D).</small>
+                </div>
+                
+                <button type="submit" class="btn btn-modern btn-primary">
+                    <i class="fas fa-save me-2"></i> Update Question
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+function toggleOptions() {
+    var questionType = document.getElementById('question_type').value;
+    var mcqOptions = document.getElementById('mcq-options');
+    var correctAnswer = document.getElementById('correct_answer');
+    
+    if (questionType === 'mcq') {
+        mcqOptions.style.display = 'block';
+        correctAnswer.placeholder = 'For MCQ: A/B/C/D';
+    } else if (questionType === 'true_false') {
+        mcqOptions.style.display = 'none';
+        correctAnswer.placeholder = 'True or False';
+    } else {
+        mcqOptions.style.display = 'none';
+        correctAnswer.placeholder = 'Enter the correct answer text';
+    }
+}
+</script>
+{% endblock %}

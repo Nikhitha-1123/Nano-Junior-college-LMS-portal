@@ -1,0 +1,255 @@
+{% extends 'base.html' %}
+
+{% block title %}Edit Student - Principal Portal{% endblock %}
+
+{% block extra_css %}
+<style>
+    .form-card {
+        background: linear-gradient(135deg, rgba(255,255,255,0.95) 0%, rgba(255,255,255,0.85) 100%);
+        backdrop-filter: blur(10px);
+        border-radius: 1rem;
+        padding: 1.5rem;
+        border: 1px solid rgba(255, 255, 255, 0.5);
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+    }
+    
+    .form-card h2 {
+        font-family: 'Outfit', sans-serif;
+        font-weight: 700;
+        color: #1E293B;
+        margin-bottom: 1.25rem;
+        padding-bottom: 0.75rem;
+        border-bottom: 2px solid #E2E8F0;
+    }
+    
+    .form-section-title {
+        font-family: 'Outfit', sans-serif;
+        font-weight: 600;
+        color: #64748B;
+        font-size: 0.85rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        margin-bottom: 0.75rem;
+        padding-bottom: 0.5rem;
+        border-bottom: 1px solid #E2E8F0;
+    }
+    
+    .page-header {
+        background: linear-gradient(135deg, rgba(59, 130, 246, 0.1) 0%, rgba(96, 165, 250, 0.1) 100%);
+        border-radius: 1.5rem;
+        padding: 2rem;
+        margin-bottom: 2rem;
+        border: 1px solid rgba(59, 130, 246, 0.2);
+    }
+    
+    .page-header h1 {
+        font-family: 'Outfit', sans-serif;
+        font-weight: 800;
+        font-size: 2rem;
+        color: #1E293B;
+        margin-bottom: 0.25rem;
+    }
+    
+    .page-header p {
+        color: #64748B;
+        margin: 0;
+    }
+    
+    .back-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.5rem 1rem;
+        background: rgba(100, 116, 139, 0.1);
+        color: #64748B;
+        border-radius: 2rem;
+        font-weight: 600;
+        transition: all 0.3s;
+    }
+    
+    .back-btn:hover {
+        background: #64748B;
+        color: white;
+    }
+    
+    .parent-section {
+        background: linear-gradient(135deg, rgba(139, 92, 246, 0.08) 0%, rgba(167, 139, 250, 0.08) 100%);
+        border-radius: 0.75rem;
+        padding: 1.25rem;
+        border: 1px solid rgba(139, 92, 246, 0.15);
+        margin-top: 1.5rem;
+    }
+    
+    .parent-section .form-section-title {
+        color: #7C3AED;
+        border-bottom-color: rgba(139, 92, 246, 0.2);
+    }
+    
+    .parent-icon {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #8B5CF6 0%, #A78BFA 100%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 1rem;
+    }
+    
+    .parent-section .form-control:focus {
+        border-color: #8B5CF6;
+        box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.15);
+    }
+    
+    .parent-label {
+        color: #6D28D9;
+        font-weight: 500;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <!-- Page Header -->
+    <div class="page-header">
+        <div class="d-flex justify-content-between align-items-start flex-wrap gap-3">
+            <div>
+                <h1><i class="fas fa-user-edit me-2 text-info"></i>Edit Student</h1>
+                <p>Update student details</p>
+            </div>
+            <a href="{% url 'principal_student_detail' student.id %}" class="back-btn">
+                <i class="fas fa-arrow-left"></i> Back to Details
+            </a>
+        </div>
+    </div>
+
+    <!-- Messages -->
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{% if message.tags == 'error' %}danger{% elif message.tags == 'success' %}success{% elif message.tags == 'warning' %}warning{% else %}info{% endif %} alert-dismissible fade show" role="alert">
+                <i class="fas fa-{% if message.tags == 'error' %}exclamation-circle{% elif message.tags == 'success' %}check-circle{% elif message.tags == 'warning' %}exclamation-triangle{% else %}info-circle{% endif %} me-2"></i>
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <div class="row g-4">
+        <div class="col-lg-12">
+            <div class="form-card">
+                <h2><i class="fas fa-user-edit me-2 text-primary"></i>Edit Student Details</h2>
+                <form method="POST">
+                    {% csrf_token %}
+                    
+                    <div class="form-section-title">Personal Information</div>
+                    
+                    <div class="row g-3 mb-3">
+                        <div class="col-6">
+                            <label class="form-label fw-semibold">First Name *</label>
+                            <input type="text" name="first_name" required class="form-control form-modern" value="{{ student.user.first_name }}" placeholder="First Name">
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label fw-semibold">Last Name</label>
+                            <input type="text" name="last_name" class="form-control form-modern" value="{{ student.user.last_name|default:'' }}" placeholder="Last Name">
+                        </div>
+                    </div>
+
+                    <div class="form-section-title mt-4">Account Information</div>
+                    
+                    <div class="row g-3 mb-3">
+                        <div class="col-6">
+                            <label class="form-label fw-semibold">Username</label>
+                            <input type="text" class="form-control form-modern" value="{{ student.user.username }}" disabled>
+                            <small class="text-muted">Username cannot be changed</small>
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label fw-semibold">Email *</label>
+                            <input type="email" name="email" required class="form-control form-modern" value="{{ student.user.email }}" placeholder="email@example.com">
+                        </div>
+                    </div>
+
+                    <div class="form-section-title mt-4">Academic Information</div>
+                    
+                    <div class="row g-3 mb-3">
+                        <div class="col-6">
+                            <label class="form-label fw-semibold">Student ID</label>
+                            <input type="text" name="student_id" class="form-control form-modern" value="{{ student.student_id|default:'' }}" placeholder="e.g., STU001">
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label fw-semibold">Grade *</label>
+                            <select name="grade" required class="form-control form-modern">
+                                <option value="">-- Select Grade --</option>
+                                {% for grade in grades %}
+                                <option value="{{ grade.id }}" {% if student.grade == grade.name %}selected{% endif %}>{{ grade.name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="row g-3 mb-3">
+                        <div class="col-6">
+                            <label class="form-label fw-semibold">Section</label>
+                            <input type="text" name="section" class="form-control form-modern" value="{{ student.section|default:'' }}" placeholder="e.g., A">
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label fw-semibold">Stream</label>
+                            <select name="stream" class="form-control form-modern">
+                                <option value="">-- Select Stream --</option>
+                                {% for stream in streams %}
+                                <option value="{{ stream.id }}" {% if student.stream.id == stream.id %}selected{% endif %}>{{ stream.code }} - {{ stream.get_name_display }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="parent-section">
+                        <div class="d-flex align-items-center gap-2 mb-3">
+                            <div class="parent-icon">
+                                <i class="fas fa-user-friends"></i>
+                            </div>
+                            <div class="form-section-title mb-0" style="border-bottom: none;">Parent/Guardian Information</div>
+                        </div>
+                        
+                        <div class="row g-3 mb-3">
+                            <div class="col-6">
+                                <label class="form-label fw-semibold parent-label">Parent First Name</label>
+                                <input type="text" name="parent_first_name" class="form-control form-modern" value="{{ student.parent.user.first_name|default:'' }}" placeholder="Father/Mother First Name">
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label fw-semibold parent-label">Parent Last Name</label>
+                                <input type="text" name="parent_last_name" class="form-control form-modern" value="{{ student.parent.user.last_name|default:'' }}" placeholder="Father/Mother Last Name">
+                            </div>
+                        </div>
+                        
+                        <div class="row g-3 mb-3">
+                            <div class="col-6">
+                                <label class="form-label fw-semibold parent-label">Parent Username</label>
+                                <input type="text" name="parent_username" class="form-control form-modern" value="{{ student.parent.user.username|default:'' }}" placeholder="Parent username">
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label fw-semibold parent-label">Parent Phone</label>
+                                <input type="text" name="parent_phone" class="form-control form-modern" value="{{ student.parent.user.phone|default:'' }}" placeholder="Mobile number">
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold parent-label">Parent Email</label>
+                            <input type="email" name="parent_email" class="form-control form-modern" value="{{ student.parent.user.email|default:'' }}" placeholder="parent@example.com">
+                        </div>
+                    </div>
+                    
+                    <div class="d-flex gap-3 mt-4">
+                        <button type="submit" class="btn btn-primary-gradient">
+                            <i class="fas fa-save"></i> Save Changes
+                        </button>
+                        <a href="{% url 'principal_student_detail' student.id %}" class="btn btn-secondary">
+                            <i class="fas fa-times"></i> Cancel
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

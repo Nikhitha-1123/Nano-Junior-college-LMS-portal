@@ -9,9 +9,37 @@
         <h2 class="text-primary fw-bold">
             <i class="fas fa-user-graduate me-2"></i> Student Details
         </h2>
-        <a href="{% url 'principal_all_students' %}" class="btn btn-modern btn-light">
-            <i class="fas fa-arrow-left me-2"></i> Back to Students
-        </a>
+        <div class="d-flex gap-2">
+            <a href="{% url 'edit_student' student.id %}" class="btn btn-warning">
+                <i class="fas fa-edit me-2"></i> Edit
+            </a>
+            <button type="button" class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#deleteStudentModal">
+                <i class="fas fa-trash me-2"></i> Delete
+            </button>
+            <a href="{% url 'principal_all_students' %}" class="btn btn-light">
+                <i class="fas fa-arrow-left me-2"></i> Back to Students
+            </a>
+        </div>
+    </div>
+
+    <!-- Delete Confirmation Modal -->
+    <div class="modal fade" id="deleteStudentModal" tabindex="-1" aria-labelledby="deleteStudentModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="deleteStudentModalLabel">Confirm Delete</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <p>Are you sure you want to delete the student <strong>{{ student.user.get_full_name }}</strong>?</p>
+                    <p class="text-danger">This action cannot be undone.</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <a href="{% url 'delete_student' student.id %}" class="btn btn-danger">Delete</a>
+                </div>
+            </div>
+        </div>
     </div>
 
     <div class="glass-card fade-in-up">
@@ -29,7 +57,7 @@
                 </div>
                 <div class="col-md-6">
                     <p><strong>Roll Number:</strong> {{ student.roll_number }}</p>
-                    <p><strong>Phone:</strong> {{ student.phone|default:"N/A" }}</p>
+                    <p><strong>Phone:</strong> {{ student.user.phone|default:"N/A" }}</p>
                 </div>
             </div>
         </div>

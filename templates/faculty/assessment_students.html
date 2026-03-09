@@ -1,0 +1,87 @@
+{% extends 'base.html' %}
+
+{% block title %}Students - {{ assessment.title }} - Faculty Portal{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="text-primary fw-bold mb-1">
+                <i class="fas fa-users me-2"></i> {{ assessment.title }}
+            </h2>
+            <p class="text-muted mb-0">
+                {{ assessment.subject.name }} | {{ assessment.class_section.name }} - {{ assessment.class_section.section }}
+                | Total Marks: {{ assessment.total_marks }}
+            </p>
+        </div>
+        <a href="{% url 'faculty_assessments' %}" class="btn btn-modern btn-light">
+            <i class="fas fa-arrow-left me-2"></i> Back to Assessments
+        </a>
+    </div>
+
+    <div class="glass-card fade-in-up">
+        <div class="card-header bg-transparent border-bottom px-4 py-3">
+            <h5 class="mb-0 text-dark fw-bold">
+                <i class="fas fa-list text-primary me-2"></i> Student Submissions
+            </h5>
+        </div>
+        <div class="card-body p-0">
+            {% if students_data %}
+            <div class="table-responsive">
+                <table class="table table-modern mb-0">
+                    <thead class="bg-light">
+                        <tr>
+                            <th class="ps-4">Student Name</th>
+                            <th>Student ID</th>
+                            <th>Status</th>
+                            <th>Marks Obtained</th>
+                            <th class="pe-4 text-end">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in students_data %}
+                        <tr>
+                            <td class="ps-4 text-dark fw-bold align-middle">
+                                {{ item.student.user.get_full_name|default:item.student.user.username }}
+                            </td>
+                            <td class="text-secondary align-middle">{{ item.student.student_id|default:"N/A" }}</td>
+                            <td class="align-middle">
+                                {% if item.status == 'graded' %}
+                                <span class="badge bg-success"><i class="fas fa-check me-1"></i> Graded</span>
+                                {% elif item.status == 'submitted' %}
+                                <span class="badge bg-warning text-dark"><i class="fas fa-paper-plane me-1"></i> Submitted</span>
+                                {% elif item.status == 'in_progress' %}
+                                <span class="badge bg-info"><i class="fas fa-spinner me-1"></i> In Progress</span>
+                                {% else %}
+                                <span class="badge bg-secondary"><i class="fas fa-clock me-1"></i> Not Started</span>
+                                {% endif %}
+                            </td>
+                            <td class="text-secondary align-middle fw-medium">
+                                {% if item.marks_obtained %}{{ item.marks_obtained }}/{{ assessment.total_marks }}{% else %}-{% endif %}
+                            </td>
+                            <td class="pe-4 align-middle text-end">
+                                {% if item.status != 'not_started' %}
+                                <a href="{% url 'grade_student' assessment.id item.student.id %}"
+                                    class="btn btn-sm btn-modern {% if item.status == 'graded' %}btn-primary{% else %}btn-warning{% endif %}"
+                                    title="{% if item.status == 'graded' %}View/Edit Grade{% else %}Grade{% endif %}">
+                                    <i class="fas fa-graduation-cap"></i>
+                                </a>
+                                {% else %}
+                                <span class="text-muted">-</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="text-center py-5 text-muted">
+                <i class="fas fa-users fa-3x mb-3 opacity-50 text-secondary"></i>
+                <p class="mb-0">No students found in this class section.</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

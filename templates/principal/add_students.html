@@ -107,6 +107,41 @@
         background: #64748B;
         color: white;
     }
+    
+    .parent-section {
+        background: linear-gradient(135deg, rgba(139, 92, 246, 0.08) 0%, rgba(167, 139, 250, 0.08) 100%);
+        border-radius: 0.75rem;
+        padding: 1.25rem;
+        border: 1px solid rgba(139, 92, 246, 0.15);
+        margin-top: 1.5rem;
+    }
+    
+    .parent-section .form-section-title {
+        color: #7C3AED;
+        border-bottom-color: rgba(139, 92, 246, 0.2);
+    }
+    
+    .parent-icon {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #8B5CF6 0%, #A78BFA 100%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 1rem;
+    }
+    
+    .parent-section .form-control:focus {
+        border-color: #8B5CF6;
+        box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.15);
+    }
+    
+    .parent-label {
+        color: #6D28D9;
+        font-weight: 500;
+    }
 </style>
 {% endblock %}
 
@@ -206,6 +241,52 @@
                             {% endfor %}
                         </select>
                     </div>
+
+                    <div class="parent-section">
+                        <div class="d-flex align-items-center gap-2 mb-3">
+                            <div class="parent-icon">
+                                <i class="fas fa-user-friends"></i>
+                            </div>
+                            <div class="form-section-title mb-0" style="border-bottom: none;">Parent/Guardian Information</div>
+                        </div>
+                        
+                        <div class="row g-3 mb-3">
+                            <div class="col-6">
+                                <label class="form-label fw-semibold parent-label">Parent First Name</label>
+                                <input type="text" name="parent_first_name" class="form-control form-modern" placeholder="Father/Mother First Name">
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label fw-semibold parent-label">Parent Last Name</label>
+                                <input type="text" name="parent_last_name" class="form-control form-modern" placeholder="Father/Mother Last Name">
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold parent-label">Parent Username</label>
+                            <input type="text" name="parent_username" class="form-control form-modern" placeholder="Unique username for parent login">
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold parent-label">Parent Password</label>
+                            <input type="password" name="parent_password" class="form-control form-modern" placeholder="Password for parent login">
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold parent-label">Parent Email</label>
+                            <input type="email" name="parent_email" class="form-control form-modern" placeholder="parent@example.com">
+                        </div>
+                        
+                        <div class="row g-3 mb-3">
+                            <div class="col-6">
+                                <label class="form-label fw-semibold parent-label">Parent Phone</label>
+                                <input type="text" name="parent_phone" class="form-control form-modern" placeholder="Mobile number">
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label fw-semibold parent-label">Parent Occupation</label>
+                                <input type="text" name="parent_occupation" class="form-control form-modern" placeholder="Job/Profession">
+                            </div>
+                        </div>
+                    </div>
                     
                     <button type="submit" class="btn btn-primary-gradient w-100">
                         <i class="fas fa-user-plus"></i> Add Student
@@ -230,9 +311,17 @@
                         <li>Grade (e.g., "11th Grade")</li>
                         <li>Section (optional)</li>
                         <li>Stream Code (optional, e.g., "MPC")</li>
+                        <li>Parent First Name (optional)</li>
+                        <li>Parent Last Name (optional)</li>
+                        <li>Parent Username (optional)</li>
+                        <li>Parent Password (optional)</li>
+                        <li>Parent Email (optional)</li>
+                        <li>Parent Phone (optional)</li>
+                        <li>Parent Occupation (optional)</li>
                     </ol>
                     <p class="mt-2 mb-0 small">
-                        Default password for all bulk uploaded students: <strong class="text-primary">student123</strong>
+                        Default password for all bulk uploaded students: <strong class="text-primary">student123</strong><br>
+                        Default password for all parents: <strong class="text-primary">parent123</strong>
                     </p>
                 </div>
                 
@@ -256,9 +345,9 @@
                         <i class="fas fa-file-code me-2 text-muted"></i>Sample CSV Format:
                     </h4>
                     <div class="sample-code">
-                        first_name,last_name,username,email,student_id,grade,section,stream<br>
-                        John,Doe,johndoe,john@example.com,STU001,11th Grade,A,MPC<br>
-                        Jane,Smith,janesmith,jane@example.com,STU002,11th Grade,B,BIPC
+                        first_name,last_name,username,email,student_id,grade,section,stream,parent_first_name,parent_last_name,parent_username,parent_password,parent_email,parent_phone,parent_occupation<br>
+                        John,Doe,johndoe,john@example.com,STU001,11th Grade,A,MPC,Ram,Doe,ramdoe,ram123,ram@example.com,9876543210,Business<br>
+                        Jane,Smith,janesmith,jane@example.com,STU002,11th Grade,B,BIPC,Lakshman,Smith,lakshman,laksh123,lakshman@example.com,9876543211,Engineer
                     </div>
                 </div>
             </div>
